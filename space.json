@@ -1,0 +1,8 @@
+{
+  "description": "A premium performance-lifestyle e-commerce website for WARDI, an Indian apparel brand, with product browsing, product detail pages, cart, wishlist and newsletter signup.",
+  "entry": "client/dist/index.html",
+  "name": "WARDI",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "wardi"
+}

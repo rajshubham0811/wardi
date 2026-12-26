@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "./api";
-import { actionFields } from "@hatch/space-sdk/fields" with { type: "macro" };
-import type { Actions } from "../../server/src/actions";
-const FIELDS = actionFields<typeof Actions>();
 
 /* Prototype 01 boards supplied by Shubham (workspace/wardi-assets/).
    Panels cropped from the boards; full boards shown as spec sheets.
@@ -525,7 +522,7 @@ function Newsletter() {
         <form onSubmit={submit} noValidate>
           <label htmlFor="newsletter-email" className="label text-[var(--dim)]">Email address</label>
           <div className="mt-3 flex">
-            <input {...FIELDS.subscribeNewsletter.email} id="newsletter-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.in" className="flex-1 min-w-0 bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] px-4 py-4 outline-none placeholder:text-[var(--faint)] focus:border-[var(--silver)]" />
+            <input id="newsletter-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.in" className="flex-1 min-w-0 bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] px-4 py-4 outline-none placeholder:text-[var(--faint)] focus:border-[var(--silver)]" />
             <button type="submit" disabled={sub.isPending} className="bg-[var(--bone)] text-[var(--ink)] font-semibold tracking-[0.18em] text-[13px] px-6 disabled:opacity-60">{sub.isPending ? "JOINING…" : "JOIN"}</button>
           </div>
           {msg && <p role="status" className="mt-3 text-sm font-medium">{msg}</p>}
@@ -926,13 +923,13 @@ function Checkout({ bag, go, clearBag }: { bag: BagItem[]; go: (v: View) => void
           <strong className="text-[var(--text)]">Launch checkout is not live yet.</strong> Pricing, Razorpay payments, GST invoicing and shipping rates are being configured. Register your details now and you'll get first access when payment opens — nothing is charged today.
         </div>
         <div className="mt-8 grid sm:grid-cols-2 gap-4">
-          <div className="sm:col-span-2"><label htmlFor="co-name" className={labelCls}>Full name</label><input {...FIELDS.submitCheckoutInterest.name} id="co-name" autoComplete="name" value={form.name} onChange={set("name")} className={inputCls} /></div>
-          <div><label htmlFor="co-email" className={labelCls}>Email</label><input {...FIELDS.submitCheckoutInterest.email} id="co-email" type="email" autoComplete="email" value={form.email} onChange={set("email")} className={inputCls} /></div>
-          <div><label htmlFor="co-phone" className={labelCls}>Mobile (10-digit)</label><input {...FIELDS.submitCheckoutInterest.phone} id="co-phone" inputMode="numeric" autoComplete="tel" value={form.phone} onChange={set("phone")} placeholder="98XXXXXXXX" className={inputCls} /></div>
-          <div className="sm:col-span-2"><label htmlFor="co-address" className={labelCls}>Address</label><input {...FIELDS.submitCheckoutInterest.address} id="co-address" autoComplete="street-address" value={form.address} onChange={set("address")} placeholder="Flat, street, landmark" className={inputCls} /></div>
-          <div><label htmlFor="co-city" className={labelCls}>City</label><input {...FIELDS.submitCheckoutInterest.city} id="co-city" autoComplete="address-level2" value={form.city} onChange={set("city")} className={inputCls} /></div>
-          <div><label htmlFor="co-state" className={labelCls}>State</label><input {...FIELDS.submitCheckoutInterest.state} id="co-state" autoComplete="address-level1" value={form.state} onChange={set("state")} className={inputCls} /></div>
-          <div><label htmlFor="co-pin" className={labelCls}>PIN code</label><input {...FIELDS.submitCheckoutInterest.pinCode} id="co-pin" inputMode="numeric" autoComplete="postal-code" value={form.pinCode} onChange={set("pinCode")} placeholder="110001" className={inputCls} /></div>
+          <div className="sm:col-span-2"><label htmlFor="co-name" className={labelCls}>Full name</label><input id="co-name" autoComplete="name" value={form.name} onChange={set("name")} className={inputCls} /></div>
+          <div><label htmlFor="co-email" className={labelCls}>Email</label><input id="co-email" type="email" autoComplete="email" value={form.email} onChange={set("email")} className={inputCls} /></div>
+          <div><label htmlFor="co-phone" className={labelCls}>Mobile (10-digit)</label><input id="co-phone" inputMode="numeric" autoComplete="tel" value={form.phone} onChange={set("phone")} placeholder="98XXXXXXXX" className={inputCls} /></div>
+          <div className="sm:col-span-2"><label htmlFor="co-address" className={labelCls}>Address</label><input id="co-address" autoComplete="street-address" value={form.address} onChange={set("address")} placeholder="Flat, street, landmark" className={inputCls} /></div>
+          <div><label htmlFor="co-city" className={labelCls}>City</label><input id="co-city" autoComplete="address-level2" value={form.city} onChange={set("city")} className={inputCls} /></div>
+          <div><label htmlFor="co-state" className={labelCls}>State</label><input id="co-state" autoComplete="address-level1" value={form.state} onChange={set("state")} className={inputCls} /></div>
+          <div><label htmlFor="co-pin" className={labelCls}>PIN code</label><input id="co-pin" inputMode="numeric" autoComplete="postal-code" value={form.pinCode} onChange={set("pinCode")} placeholder="110001" className={inputCls} /></div>
           <div><label htmlFor="co-discount" className={labelCls}>Discount code</label><input id="co-discount" value={form.discount} onChange={set("discount")} placeholder="Applies at launch checkout" className={inputCls} /></div>
         </div>
         {err && <p role="alert" className="mt-4 text-sm font-medium text-red-300">{err}</p>}

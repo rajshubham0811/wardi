@@ -312,44 +312,115 @@ function SpecRow({ items }: { items: [string, string][] }) {
   );
 }
 
-function Home({ ctx }: { ctx: Ctx }) {
-  const tee = PRODUCTS[0]!;
+/* ---------- teaser hero — the hero piece is withheld, movie-teaser style.
+   Only cropped sneaks of WD-001 surface through a diagonal aperture of
+   light: the sleeve mark, the chest print, the shoulder construction.
+   The full garment never appears in the hero. ---------- */
+const SNEAKS = [
+  { label: "Sneak 01 — The mark", pos: "94% 42%", scale: 1.6, alt: "A sneak of the tonal W emblem on the sleeve, emerging from darkness. The full garment is withheld." },
+  { label: "Sneak 02 — The name", pos: "38% 32%", scale: 1.85, alt: "A cropped sneak of the tonal WARDI chest print in near-darkness. The full garment is withheld." },
+  { label: "Sneak 03 — The construction", pos: "64% 18%", scale: 2.0, alt: "A sneak of the shoulder seam construction catching a sliver of light. The full garment is withheld." },
+];
+
+function scrollToId(id: string) {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+}
+
+function TeaserHero({ ctx }: { ctx: Ctx }) {
+  const [frame, setFrame] = useState(0);
+  const [glimpse, setGlimpse] = useState(false);
+  useEffect(() => {
+    if (glimpse || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setFrame((f) => (f + 1) % SNEAKS.length), 4500);
+    return () => clearInterval(t);
+  }, [glimpse]);
+  const sneak = SNEAKS[frame]!;
   return (
-    <main>
-      {/* hero — Prototype 01 compression tee, board panel */}
-      <section className="border-b border-[var(--border)]">
-        <div className="max-w-7xl mx-auto grid lg:grid-cols-2">
-          <div className="px-5 sm:px-6 lg:pr-12 py-12 sm:py-16 lg:py-24 flex flex-col justify-center order-2 lg:order-1">
-            <p className="rise label text-[var(--dim)]">Prototype 01 · All Black · Pre-launch</p>
-            <div className="rise mt-7" style={{ animationDelay: "80ms" }}>
-              <Logo className="w-full max-w-[540px] h-auto" alt="WARDI® — Earned, not given." />
-            </div>
-            <h1 className="rise font-bold uppercase leading-[0.95] tracking-tight text-[11vw] sm:text-6xl lg:text-7xl mt-9" style={{ animationDelay: "140ms" }}>
-              Discipline.<br />Dominance.<br />Purpose.
-            </h1>
-            <p className="rise mt-4 text-base sm:text-lg text-[var(--dim)] max-w-md leading-relaxed" style={{ animationDelay: "200ms" }}>
-              Performance is not a statement. It's a standard. Three pieces. All black. No compromises, no excuses — only standards.
-            </p>
-            <div className="rise mt-9 flex flex-wrap gap-3" style={{ animationDelay: "260ms" }}>
-              <button onClick={() => ctx.go({ kind: "shop" })} className={btnPrimary}>EXPLORE COLLECTION <IconArrow /></button>
-              <button onClick={() => ctx.go({ kind: "philosophy" })} className={btnGhost}>DISCOVER WARDI</button>
-            </div>
-            <div className="rise mt-10" style={{ animationDelay: "320ms" }}>
-              <SpecRow items={[["Stage", "Prototype 01"], ["Pieces", "03"], ["Colourway", "All Black"], ["Price", "At launch"]]} />
+    <section className="relative overflow-hidden bg-black border-b border-[var(--border)] flex flex-col min-h-[calc(100svh-6.5rem)]" aria-label="WARDI Prototype 01 teaser">
+      {/* the aperture — a diagonal slit of light; the product only sneaks through it */}
+      <div aria-hidden={false} className={`absolute inset-y-0 right-0 overflow-hidden transition-[width] duration-700 ease-out [clip-path:polygon(24%_0,100%_0,100%_100%,0_100%)] ${glimpse ? "w-[68%] lg:w-[60%]" : "w-[48%] lg:w-[44%]"}`}>
+        {SNEAKS.map((s, i) => (
+          <div key={s.label} className={`absolute inset-0 transition-opacity duration-1000 ${i === frame ? "opacity-100 teaser-zoom" : "opacity-0"}`}>
+            <img src={teeMain} alt={i === frame ? s.alt : ""} aria-hidden={i !== frame}
+              className={`w-full h-full object-cover contrast-125 saturate-0 transition-[filter] duration-700 ${glimpse ? "brightness-105" : "brightness-[0.82]"}`}
+              style={{ objectPosition: s.pos, transform: `scale(${s.scale})`, transformOrigin: s.pos }} />
+          </div>
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/60" aria-hidden="true" />
+        <div className="absolute inset-y-0 left-[6%] w-8 bg-white/5 blur-2xl rotate-6" aria-hidden="true" />
+        <div className="teaser-sweep absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent" aria-hidden="true" />
+      </div>
+      <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(90deg,#000_0%,rgba(0,0,0,0.72)_36%,rgba(0,0,0,0.12)_68%,transparent_100%)]" aria-hidden="true" />
+      <div className="teaser-grain absolute inset-0 pointer-events-none opacity-[0.08] mix-blend-overlay" aria-hidden="true" />
+
+      {/* letterbox strip */}
+      <div className="relative z-10 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+          <span className="text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] sm:tracking-[0.3em] text-[var(--dim)] whitespace-nowrap">WD-001 · TEASER 01</span>
+          <span className="text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] sm:tracking-[0.3em] text-[var(--dim)] whitespace-nowrap">FULL REVEAL — WITHHELD</span>
+        </div>
+      </div>
+
+      <div className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-5 sm:px-6 py-14 sm:py-20 flex flex-col justify-center">
+        <p className="rise label text-[var(--silver)]">Prototype 01 · Pre-launch · Not yet revealed</p>
+        <h1 className="rise font-bold uppercase leading-[0.92] tracking-tight text-[15vw] sm:text-7xl lg:text-8xl mt-6" style={{ animationDelay: "100ms" }}>
+          Something<br />is coming.
+        </h1>
+        <p className="rise mt-6 text-base sm:text-lg text-[var(--dim)] max-w-md leading-relaxed" style={{ animationDelay: "180ms" }}>
+          A mark. A seam. A silhouette. That's all you get — for now.
+          Discipline. Dominance. Purpose.
+        </p>
+        <div className="rise mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: "260ms" }}>
+          <button onClick={() => scrollToId("formation")} className={btnPrimary}>JOIN THE FORMATION <IconArrow /></button>
+          <button
+            aria-pressed={glimpse}
+            aria-label="Press and hold to glimpse the hero piece"
+            className={`${btnGhost} touch-none select-none ${glimpse ? "border-[var(--silver)] text-white" : ""}`}
+            onPointerDown={() => setGlimpse(true)}
+            onPointerUp={() => setGlimpse(false)}
+            onPointerLeave={() => setGlimpse(false)}
+            onPointerCancel={() => setGlimpse(false)}
+            onKeyDown={(e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) setGlimpse(true); }}
+            onKeyUp={() => setGlimpse(false)}
+            onBlur={() => setGlimpse(false)}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            {glimpse ? "THAT'S ALL YOU GET" : "HOLD TO GLIMPSE"}
+          </button>
+        </div>
+        <button onClick={() => ctx.go({ kind: "shop" })} className="rise mt-5 self-start label text-[var(--dim)] py-2 hover:text-[var(--text)] inline-flex items-center gap-2" style={{ animationDelay: "320ms" }}>
+          Explore Prototype 01 <IconArrow />
+        </button>
+      </div>
+
+      {/* teaser frame strip */}
+      <div className="relative z-10 border-t border-white/10 bg-black/40 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 py-2 flex items-center justify-between gap-4">
+          <button onClick={() => scrollToId("idea")} className="label text-[var(--dim)] py-2 hover:text-[var(--text)] whitespace-nowrap">Scroll ↓</button>
+          <div className="flex items-center gap-4 min-w-0">
+            <span key={frame} className="rise text-[9px] sm:text-[10px] font-semibold tracking-[0.18em] sm:tracking-[0.26em] uppercase text-[var(--silver)] whitespace-nowrap">{sneak.label}</span>
+            <div className="flex items-center" role="group" aria-label="Teaser frames">
+              {SNEAKS.map((s, i) => (
+                <button key={s.label} aria-label={`Show ${s.label.toLowerCase()}`} aria-pressed={i === frame} onClick={() => setFrame(i)} className="px-1.5 py-3">
+                  <span className={`block h-[3px] transition-all duration-500 ${i === frame ? "w-8 bg-[var(--bone)]" : "w-4 bg-white/30"}`} />
+                </button>
+              ))}
             </div>
           </div>
-          <figure className="relative order-1 lg:order-2 border-b lg:border-b-0 lg:border-l border-[var(--border)] bg-[var(--surface)]">
-            <img src={teeMain} alt={tee.alt} className="w-full h-[52svh] lg:h-full object-cover object-[50%_18%]" />
-            <figcaption className="absolute bottom-0 inset-x-0 flex items-center justify-between gap-3 px-4 py-3 bg-black/55 backdrop-blur-sm border-t border-white/10">
-              <span className="text-[10px] font-semibold tracking-[0.26em]">WD-001 · COMPRESSION T-SHIRT — PROTOTYPE 01</span>
-              <span className="text-[10px] font-semibold tracking-[0.26em] text-[var(--dim)] hidden sm:block">75% NYLON · 25% SPANDEX</span>
-            </figcaption>
-          </figure>
         </div>
-      </section>
+      </div>
+    </section>
+  );
+}
+
+function Home({ ctx }: { ctx: Ctx }) {
+  return (
+    <main>
+      <TeaserHero ctx={ctx} />
 
       {/* the idea */}
-      <section className="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-12 gap-8">
+      <section id="idea" className="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24 grid lg:grid-cols-12 gap-8 scroll-mt-24">
         <p className="lg:col-span-2 label text-[var(--faint)]">01 / The idea</p>
         <div className="lg:col-span-7">
           <h2 className="font-bold uppercase leading-[0.95] tracking-tight text-4xl sm:text-6xl">More than<br />what you wear.</h2>
@@ -512,7 +583,7 @@ function Newsletter() {
     sub.mutate(email.trim());
   };
   return (
-    <section className="border-t border-[var(--border)] bg-[var(--surface)]/60">
+    <section id="formation" className="border-t border-[var(--border)] bg-[var(--surface)]/60 scroll-mt-24">
       <div className="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-20 grid lg:grid-cols-2 gap-10 items-center">
         <div>
           <p className="label text-[var(--faint)]">The formation</p>

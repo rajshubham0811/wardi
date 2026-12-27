@@ -157,11 +157,11 @@ export function App() {
   const ctx: Ctx = { go, addToBag, toggleWish, wishlist, setQuick, setToast };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="min-h-screen w-full overflow-x-clip bg-[var(--bg)] text-[var(--text)]">
       <div className="border-b border-[var(--border)] text-center text-[10px] sm:text-[11px] font-semibold tracking-[0.32em] py-2.5 px-3 pt-safe text-[var(--silver)]">
         PROTOTYPE 01 — PRE-LAUNCH · DISCIPLINE. DOMINANCE. PURPOSE.
       </div>
-      <header className="sticky top-0 z-40 bg-[var(--bg)]/95 backdrop-blur border-b border-[var(--border)]">
+      <header className="sticky top-0 left-0 right-0 z-40 w-full bg-[var(--bg)] border-b border-[var(--border)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
           <button className="lg:hidden p-2 -ml-2" aria-label="Open menu" onClick={() => setMenuOpen(true)}><IconMenu /></button>
           <button onClick={() => go({ kind: "home" })} aria-label="WARDI — Earned, not given. Home" className="py-2 shrink-0">
@@ -176,9 +176,9 @@ export function App() {
           <div className="ml-auto flex items-center gap-1">
             <button className="p-2" aria-label="Search products" onClick={() => setSearchOpen(true)}><IconSearch /></button>
             <button className="p-2" aria-label="Account" onClick={() => go({ kind: "account" })}><IconUser /></button>
-            <button className="p-2 relative" aria-label={`Shopping bag, ${bagCount} items`} onClick={() => setBagOpen(true)}>
+            <button className="p-2 relative" aria-label={`Shopping bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`} onClick={() => setBagOpen(true)}>
               <IconBag />
-              {bagCount > 0 && <span className="absolute top-0 right-0 bg-[var(--bone)] text-[var(--ink)] text-[10px] font-bold min-w-[18px] min-h-[18px] flex items-center justify-center">{bagCount}</span>}
+              {bagCount > 0 && <span className="absolute top-0.5 right-0.5 rounded-full bg-[var(--bone)] text-[var(--ink)] text-[10px] font-bold min-w-[18px] min-h-[18px] flex items-center justify-center">{bagCount}</span>}
             </button>
           </div>
         </div>
@@ -287,11 +287,11 @@ function TeaserHero({ ctx }: { ctx: Ctx }) {
   return (
     <section className="relative overflow-hidden bg-black border-b border-[var(--border)] flex flex-col min-h-[calc(100svh-6.5rem)]" aria-label="WARDI Prototype 01 teaser">
       {/* the aperture — a diagonal slit of light; the product only sneaks through it */}
-      <div aria-hidden={false} className={`absolute inset-y-0 right-0 overflow-hidden transition-[width] duration-700 ease-out [clip-path:polygon(24%_0,100%_0,100%_100%,0_100%)] ${glimpse ? "w-[68%] lg:w-[60%]" : "w-[48%] lg:w-[44%]"}`}>
+      <div aria-hidden={false} className={`absolute inset-y-0 right-0 overflow-hidden transition-[width] duration-700 ease-out [clip-path:polygon(24%_0,100%_0,100%_100%,0_100%)] ${glimpse ? "w-[84%] lg:w-[68%]" : "w-[64%] lg:w-[52%]"}`}>
         {SNEAKS.map((s, i) => (
           <div key={s.label} className={`absolute inset-0 transition-opacity duration-1000 ${i === frame ? "opacity-100 teaser-zoom" : "opacity-0"}`}>
             <img src={teeMain} alt={i === frame ? s.alt : ""} aria-hidden={i !== frame}
-              className={`w-full h-full object-cover contrast-125 saturate-0 transition-[filter] duration-700 ${glimpse ? "brightness-105" : "brightness-[0.82]"}`}
+              className={`w-full h-full object-cover contrast-125 saturate-0 transition-[filter] duration-700 ${glimpse ? "brightness-125" : "brightness-110"}`}
               style={{ objectPosition: s.pos, transform: `scale(${s.scale})`, transformOrigin: s.pos }} />
           </div>
         ))}
@@ -305,7 +305,7 @@ function TeaserHero({ ctx }: { ctx: Ctx }) {
       {/* letterbox strip */}
       <div className="relative z-10 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-          <span className="text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] sm:tracking-[0.3em] text-[var(--dim)] whitespace-nowrap">WD-001 · TEASER 01</span>
+          <span className="text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] sm:tracking-[0.3em] text-[var(--dim)] whitespace-nowrap">WD-001 · TEASER 0{frame + 1} · {sneak.label.replace(/^Sneak \d+ — /, "").toUpperCase()}</span>
           <span className="text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] sm:tracking-[0.3em] text-[var(--dim)] whitespace-nowrap">FULL REVEAL — WITHHELD</span>
         </div>
       </div>
@@ -700,7 +700,7 @@ function ProductCard({ p, ctx, offset }: { p: Product; ctx: Ctx; offset?: boolea
   );
 }
 
-function SizeColourPicker({ p, size, setSize, colour, setColour }: { p: Product; size: string; setSize: (s: string) => void; colour: string; setColour: (s: string) => void }) {
+function SizeColourPicker({ p, size, setSize, colour, setColour, highlightSize = false, sizeId }: { p: Product; size: string; setSize: (s: string) => void; colour: string; setColour: (s: string) => void; highlightSize?: boolean; sizeId?: string }) {
   return (
     <div className="space-y-6">
       <div>
@@ -711,8 +711,8 @@ function SizeColourPicker({ p, size, setSize, colour, setColour }: { p: Product;
           ))}
         </div>
       </div>
-      <div>
-        <p className="label text-[var(--dim)] mb-3">Size</p>
+      <div id={sizeId} className={`scroll-mt-28 ${highlightSize ? "outline outline-2 outline-[var(--bone)] outline-offset-4" : ""}`}>
+        <p className="label text-[var(--dim)] mb-3">{highlightSize ? "Size — select one first" : "Size"}</p>
         <div className="flex flex-wrap gap-2">
           {p.sizes.map((s) => (
             <button key={s} aria-label={`Size ${s}`} aria-pressed={size === s} onClick={() => setSize(s)} className={`min-w-[52px] px-4 py-3 border font-semibold tracking-wide ${size === s ? "bg-[var(--bone)] text-[var(--ink)] border-[var(--bone)]" : "border-[var(--border)] hover:border-[var(--silver)]"}`}>{s}</button>
@@ -741,9 +741,9 @@ function QuickView({ p, ctx, close }: { p: Product; ctx: Ctx; close: () => void 
               </div>
               <button className="p-2 -mr-2" aria-label="Close quick add" onClick={close}><IconX /></button>
             </div>
-            <div className="mt-6"><SizeColourPicker p={p} size={size} setSize={setSize} colour={colour} setColour={setColour} /></div>
+            <div className="mt-6"><SizeColourPicker p={p} size={size} setSize={(s) => { setSize(s); setErr(""); }} colour={colour} setColour={setColour} highlightSize={!!err} /></div>
             {err && <p role="alert" className="mt-4 text-sm font-medium text-red-300">{err}</p>}
-            <button className="mt-6 w-full bg-[var(--bone)] text-[var(--ink)] font-semibold tracking-[0.18em] text-[13px] py-4" onClick={() => { if (!size) { setErr("Select a size first."); return; } ctx.addToBag(p, size, colour); }}>ADD TO BAG</button>
+            <button className="mt-6 w-full bg-[var(--bone)] text-[var(--ink)] font-semibold tracking-[0.18em] text-[13px] py-4" onClick={() => { if (!size) { setErr("Select a size first."); ctx.setToast("Select a size first."); return; } ctx.addToBag(p, size, colour); }}>ADD TO BAG</button>
             <button className="mt-2 w-full border border-[var(--border)] font-semibold tracking-[0.18em] text-[13px] py-4 hover:border-[var(--silver)]" onClick={() => { close(); ctx.go({ kind: "product", id: p.id }); }}>FULL DETAILS</button>
           </div>
         </div>
@@ -776,7 +776,7 @@ function Shop({ ctx, initialCategory }: { ctx: Ctx; initialCategory: string }) {
     <main className="max-w-7xl mx-auto px-5 sm:px-6 py-10 sm:py-14">
       <p className="label text-[var(--faint)]">WARDI / Shop / Prototype 01</p>
       <h1 className="font-bold uppercase tracking-tight leading-none text-5xl sm:text-7xl mt-3">{category === "All" ? "The collection" : category}</h1>
-      <p className="mt-4 text-[var(--dim)] max-w-xl leading-relaxed">Three pieces. All black. Pre-launch — INR pricing announces at launch. Build your bag now, register interest, pay nothing yet.</p>
+      <p className="mt-4 text-[var(--dim)] max-w-xl leading-relaxed">{results.length === 0 ? "No pieces here yet — Prototype 01 launches first." : `${results.length} ${results.length === 1 ? "piece" : "pieces"}. All black. Pre-launch — INR pricing announces at launch. Build your bag now, register interest, pay nothing yet.`}</p>
 
       <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Category filters">
         {CATEGORIES.map((c) => (
@@ -828,10 +828,11 @@ function ProductPage({ ctx, id }: { ctx: Ctx; id: string }) {
   const [guide, setGuide] = useState(false);
   const v = p.gallery[viewIdx] ?? p.gallery[0]!;
   const wished = ctx.wishlist.includes(p.id);
-  const needSize = () => { if (!size) { setErr("Select a size first."); return true; } setErr(""); return false; };
+  const needSize = () => { if (!size) { setErr("Select a size first."); ctx.setToast("Select a size first."); document.getElementById("size-selector")?.scrollIntoView({ behavior: "smooth", block: "center" }); return true; } setErr(""); return false; };
   return (
     <main className="max-w-7xl mx-auto px-5 sm:px-6 py-8 sm:py-12 pb-28 lg:pb-16">
       <button onClick={() => ctx.go({ kind: "shop" })} className="label text-[var(--dim)] py-2 hover:text-[var(--text)]">← Shop / {p.category}</button>
+      <div className="lg:hidden mt-4"><p className="label text-[var(--faint)]">{p.stage} · Pre-launch</p><h1 className="font-bold uppercase leading-[0.95] tracking-tight text-4xl mt-3">{p.name}</h1><p className="label mt-3 text-[var(--silver)]">{p.tagline}</p></div>
       <div className="mt-4 grid lg:grid-cols-2 gap-10">
         <div>
           <div className="relative border border-[var(--border)] bg-[var(--surface)]">
@@ -841,9 +842,9 @@ function ProductPage({ ctx, id }: { ctx: Ctx; id: string }) {
           </div>
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Product views">
             {p.gallery.map((x, i) => (
-              <button key={x.label} aria-pressed={viewIdx === i} aria-label={`${x.label} view`} onClick={() => setViewIdx(i)} className={`shrink-0 w-20 border ${viewIdx === i ? "border-[var(--bone)]" : "border-[var(--border)]"}`}>
+              <button key={x.label} aria-pressed={viewIdx === i} aria-label={`${x.label} view`} onClick={() => setViewIdx(i)} className={`shrink-0 w-24 border ${viewIdx === i ? "border-[var(--bone)]" : "border-[var(--border)]"}`}>
                 <img src={x.src} alt="" className="w-full aspect-square object-cover" />
-                <span className="block text-[9px] font-semibold tracking-[0.16em] uppercase py-1.5 px-1 truncate">{x.label}</span>
+                <span className="block text-[9px] font-semibold tracking-[0.12em] uppercase py-1.5 px-1 leading-tight break-words">{x.label}</span>
               </button>
             ))}
           </div>
@@ -869,15 +870,15 @@ function ProductPage({ ctx, id }: { ctx: Ctx; id: string }) {
           </div>
         </div>
         <div>
-          <p className="label text-[var(--faint)]">{p.stage} · Pre-launch</p>
-          <h1 className="font-bold uppercase leading-[0.95] tracking-tight text-4xl sm:text-6xl mt-4">{p.name}</h1>
-          <p className="label mt-4 text-[var(--silver)]">{p.tagline}</p>
+          <p className="label text-[var(--faint)] hidden lg:block">{p.stage} · Pre-launch</p>
+          <h1 className="font-bold uppercase leading-[0.95] tracking-tight text-4xl sm:text-6xl mt-4 hidden lg:block">{p.name}</h1>
+          <p className="label mt-4 text-[var(--silver)] hidden lg:block">{p.tagline}</p>
           <p className="mt-5 text-xl"><span className="font-bold">₹ —</span> <span className="text-sm text-[var(--dim)]">INR · price announced at launch · GST invoice structure ready</span></p>
           <p className="mt-5 text-lg leading-relaxed text-[var(--dim)]">{p.desc}</p>
           <div className="mt-8">
             <SpecRow items={[["Colourway", "All Black"], ["Stage", "Prototype 01"], ["Sizes", p.sizes.length === 1 ? "One size" : "S – XXL"], ["Price", "At launch"]]} />
           </div>
-          <div className="mt-8"><SizeColourPicker p={p} size={size} setSize={setSize} colour={colour} setColour={setColour} /></div>
+          <div className="mt-8"><SizeColourPicker p={p} size={size} setSize={(s) => { setSize(s); setErr(""); }} colour={colour} setColour={setColour} highlightSize={!!err} sizeId="size-selector" /></div>
           <button onClick={() => setGuide(true)} className="mt-4 text-sm font-semibold underline underline-offset-4 py-2">Size guide</button>
           {err && <p role="alert" className="mt-2 text-sm font-medium text-red-300">{err}</p>}
           <div className="mt-4 hidden lg:flex gap-3">
@@ -910,7 +911,7 @@ function ProductPage({ ctx, id }: { ctx: Ctx; id: string }) {
         </div>
       </section>
 
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--bg)]/95 backdrop-blur border-t border-[var(--border)] px-4 pt-3 pb-safe">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 w-full bg-[var(--bg)] border-t border-[var(--border)] px-4 pt-3 pb-safe">
         <div className="flex gap-2">
           <button className="flex-1 bg-[var(--bone)] text-[var(--ink)] font-semibold tracking-[0.16em] text-[13px] py-4" onClick={() => { if (!needSize()) ctx.addToBag(p, size, colour); }}>ADD TO BAG{size ? ` · ${size}` : ""}</button>
           <button aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} aria-pressed={wished} onClick={() => ctx.toggleWish(p.id)} className="border border-[var(--border)] px-4"><IconHeart filled={wished} /></button>

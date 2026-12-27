@@ -8,6 +8,9 @@ import { api } from "./api";
    Brand logo: supplied WARDI lockup (wardi-brand-logo.jpg), cropped clean
    of its font note; see assets/wardi-logo.png. */
 import teeMain from "./assets/tee-main.webp";
+import teeSneakMark from "./assets/tee-sneak-mark.webp";
+import teeSneakName from "./assets/tee-sneak-name.webp";
+import teeSneakSeam from "./assets/tee-sneak-seam.webp";
 import teeLogo from "./assets/tee-logo.webp";
 import teeSeams from "./assets/tee-seams.webp";
 import joggerMain from "./assets/jogger-main.webp";
@@ -178,7 +181,7 @@ export function App() {
             <button className="p-2" aria-label="Account" onClick={() => go({ kind: "account" })}><IconUser /></button>
             <button className="p-2 relative" aria-label={`Shopping bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`} onClick={() => setBagOpen(true)}>
               <IconBag />
-              {bagCount > 0 && <span className="absolute top-0.5 right-0.5 rounded-full bg-[var(--bone)] text-[var(--ink)] text-[10px] font-bold min-w-[18px] min-h-[18px] flex items-center justify-center">{bagCount}</span>}
+              {bagCount > 0 && <span className="absolute top-1 right-1.5 rounded-full bg-[var(--bone)] text-[var(--ink)] text-[10px] font-bold min-w-[18px] min-h-[18px] flex items-center justify-center">{bagCount}</span>}
             </button>
           </div>
         </div>
@@ -249,11 +252,11 @@ const MACROS: { src: string; label: string; sub: string; alt: string }[] = [
 
 function SpecRow({ items }: { items: [string, string][] }) {
   return (
-    <dl className="grid grid-cols-2 sm:grid-cols-4 border border-[var(--border)] divide-x divide-[var(--border)]">
+    <dl className="grid grid-cols-2 sm:grid-cols-4 min-w-0 w-full border border-[var(--border)] divide-x divide-[var(--border)]">
       {items.map(([k, v]) => (
         <div key={k} className="px-4 py-3.5 min-w-0">
           <dt className="text-[10px] font-semibold tracking-[0.26em] text-[var(--faint)] uppercase">{k}</dt>
-          <dd className="mt-1 text-sm font-semibold tracking-wide truncate">{v}</dd>
+          <dd className="mt-1 text-sm font-semibold tracking-wide break-words">{v}</dd>
         </div>
       ))}
     </dl>
@@ -265,9 +268,9 @@ function SpecRow({ items }: { items: [string, string][] }) {
    light: the sleeve mark, the chest print, the shoulder construction.
    The full garment never appears in the hero. ---------- */
 const SNEAKS = [
-  { label: "Sneak 01 — The mark", pos: "94% 42%", scale: 1.6, alt: "A sneak of the tonal W emblem on the sleeve, emerging from darkness. The full garment is withheld." },
-  { label: "Sneak 02 — The name", pos: "38% 32%", scale: 1.85, alt: "A cropped sneak of the tonal WARDI chest print in near-darkness. The full garment is withheld." },
-  { label: "Sneak 03 — The construction", pos: "64% 18%", scale: 2.0, alt: "A sneak of the shoulder seam construction catching a sliver of light. The full garment is withheld." },
+  { src: teeSneakMark, label: "Sneak 01 — The mark", pos: "72% 58%", alt: "A sneak of the tonal W emblem on the sleeve, emerging from darkness. The full garment is withheld." },
+  { src: teeSneakName, label: "Sneak 02 — The name", pos: "58% 50%", alt: "A cropped sneak of the tonal WARDI chest print in near-darkness. The full garment is withheld." },
+  { src: teeSneakSeam, label: "Sneak 03 — The construction", pos: "62% 42%", alt: "A sneak of the shoulder seam construction catching a sliver of light. The full garment is withheld." },
 ];
 
 function scrollToId(id: string) {
@@ -278,35 +281,37 @@ function scrollToId(id: string) {
 function TeaserHero({ ctx }: { ctx: Ctx }) {
   const [frame, setFrame] = useState(0);
   const [glimpse, setGlimpse] = useState(false);
+  const [pausedUntil, setPausedUntil] = useState(0);
   useEffect(() => {
     if (glimpse || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => setFrame((f) => (f + 1) % SNEAKS.length), 4500);
+    const t = setInterval(() => { if (Date.now() >= pausedUntil) setFrame((f) => (f + 1) % SNEAKS.length); }, 4500);
     return () => clearInterval(t);
-  }, [glimpse]);
+  }, [glimpse, pausedUntil]);
+  const pickFrame = (i: number) => { setFrame(i); setPausedUntil(Date.now() + 15000); };
   const sneak = SNEAKS[frame]!;
   return (
     <section className="relative overflow-hidden bg-black border-b border-[var(--border)] flex flex-col min-h-[calc(100svh-6.5rem)]" aria-label="WARDI Prototype 01 teaser">
       {/* the aperture — a diagonal slit of light; the product only sneaks through it */}
-      <div aria-hidden={false} className={`absolute inset-y-0 right-0 overflow-hidden transition-[width] duration-700 ease-out [clip-path:polygon(24%_0,100%_0,100%_100%,0_100%)] ${glimpse ? "w-[84%] lg:w-[68%]" : "w-[64%] lg:w-[52%]"}`}>
+      <div aria-hidden={false} className={`absolute inset-y-0 right-0 overflow-hidden transition-[width] duration-700 ease-out [clip-path:polygon(24%_0,100%_0,100%_100%,0_100%)] ${glimpse ? "w-[92%] lg:w-[68%]" : "w-[82%] lg:w-[56%]"}`}>
         {SNEAKS.map((s, i) => (
           <div key={s.label} className={`absolute inset-0 transition-opacity duration-1000 ${i === frame ? "opacity-100 teaser-zoom" : "opacity-0"}`}>
-            <img src={teeMain} alt={i === frame ? s.alt : ""} aria-hidden={i !== frame}
-              className={`w-full h-full object-cover contrast-125 saturate-0 transition-[filter] duration-700 ${glimpse ? "brightness-125" : "brightness-110"}`}
-              style={{ objectPosition: s.pos, transform: `scale(${s.scale})`, transformOrigin: s.pos }} />
+            <img src={s.src} alt={i === frame ? s.alt : ""} aria-hidden={i !== frame}
+              className={`w-full h-full object-cover transition-[filter] duration-700 ${glimpse ? "brightness-110" : "brightness-100"}`}
+              style={{ objectPosition: s.pos }} />
           </div>
         ))}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/60" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25" aria-hidden="true" />
         <div className="absolute inset-y-0 left-[6%] w-8 bg-white/5 blur-2xl rotate-6" aria-hidden="true" />
         <div className="teaser-sweep absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent" aria-hidden="true" />
       </div>
-      <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(90deg,#000_0%,rgba(0,0,0,0.72)_36%,rgba(0,0,0,0.12)_68%,transparent_100%)]" aria-hidden="true" />
+      <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(90deg,#000_0%,rgba(0,0,0,0.55)_30%,rgba(0,0,0,0.05)_58%,transparent_78%)]" aria-hidden="true" />
       <div className="teaser-grain absolute inset-0 pointer-events-none opacity-[0.08] mix-blend-overlay" aria-hidden="true" />
 
       {/* letterbox strip */}
       <div className="relative z-10 border-b border-white/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-          <span className="text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] sm:tracking-[0.3em] text-[var(--dim)] whitespace-nowrap">WD-001 · TEASER 0{frame + 1} · {sneak.label.replace(/^Sneak \d+ — /, "").toUpperCase()}</span>
-          <span className="text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] sm:tracking-[0.3em] text-[var(--dim)] whitespace-nowrap">FULL REVEAL — WITHHELD</span>
+          <span className="text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] sm:tracking-[0.3em] text-[var(--dim)] whitespace-nowrap">TEASER 0{frame + 1} · {sneak.label.replace(/^Sneak \d+ — /, "").toUpperCase()}</span>
+          <span className="text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] sm:tracking-[0.3em] text-[var(--dim)] whitespace-nowrap">REVEAL WITHHELD</span>
         </div>
       </div>
 
@@ -350,7 +355,7 @@ function TeaserHero({ ctx }: { ctx: Ctx }) {
             <span key={frame} className="rise text-[9px] sm:text-[10px] font-semibold tracking-[0.18em] sm:tracking-[0.26em] uppercase text-[var(--silver)] whitespace-nowrap">{sneak.label}</span>
             <div className="flex items-center" role="group" aria-label="Teaser frames">
               {SNEAKS.map((s, i) => (
-                <button key={s.label} aria-label={`Show ${s.label.toLowerCase()}`} aria-pressed={i === frame} onClick={() => setFrame(i)} className="px-1.5 py-3">
+                <button key={s.label} aria-label={`Show ${s.label.toLowerCase()}`} aria-pressed={i === frame} onClick={() => pickFrame(i)} className="px-1.5 py-3">
                   <span className={`block h-[3px] transition-all duration-500 ${i === frame ? "w-8 bg-[var(--bone)]" : "w-4 bg-white/30"}`} />
                 </button>
               ))}
@@ -432,7 +437,7 @@ function Dossier({ p, index, ctx }: { p: Product; index: number; ctx: Ctx }) {
           <div className="absolute inset-0 transition-[clip-path] duration-700 ease-out"
             style={{ clipPath: glimpse ? "polygon(0 0, 100% 0, 100% 100%, 0 100%)" : flip ? "polygon(16% 0, 100% 0, 84% 100%, 0 100%)" : "polygon(0 0, 84% 0, 100% 100%, 16% 100%)" }}>
             <img src={p.img} alt={tease.sneakAlt} loading="lazy"
-              className={`w-full h-full object-cover contrast-110 saturate-0 transition-[filter,transform] duration-700 ${glimpse ? "brightness-110" : "brightness-[0.95]"}`}
+              className={`w-full h-full object-cover contrast-110 saturate-0 transition-[filter,transform] duration-700 ${glimpse ? "brightness-110" : "brightness-105"}`}
               style={{ objectPosition: tease.pos, transform: `scale(${glimpse ? tease.scale * 0.9 : tease.scale})`, transformOrigin: tease.pos }} />
           </div>
           <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/55 via-transparent to-black/25" aria-hidden="true" />
@@ -711,7 +716,7 @@ function SizeColourPicker({ p, size, setSize, colour, setColour, highlightSize =
           ))}
         </div>
       </div>
-      <div id={sizeId} className={`scroll-mt-28 ${highlightSize ? "outline outline-2 outline-[var(--bone)] outline-offset-4" : ""}`}>
+      <div id={sizeId} className={`scroll-mt-28 ${highlightSize ? "outline outline-2 outline-[var(--bone)] -outline-offset-2" : ""}`}>
         <p className="label text-[var(--dim)] mb-3">{highlightSize ? "Size — select one first" : "Size"}</p>
         <div className="flex flex-wrap gap-2">
           {p.sizes.map((s) => (
@@ -830,20 +835,20 @@ function ProductPage({ ctx, id }: { ctx: Ctx; id: string }) {
   const wished = ctx.wishlist.includes(p.id);
   const needSize = () => { if (!size) { setErr("Select a size first."); ctx.setToast("Select a size first."); document.getElementById("size-selector")?.scrollIntoView({ behavior: "smooth", block: "center" }); return true; } setErr(""); return false; };
   return (
-    <main className="max-w-7xl mx-auto px-5 sm:px-6 py-8 sm:py-12 pb-28 lg:pb-16">
+    <main className="max-w-7xl w-full min-w-0 mx-auto px-5 sm:px-6 py-8 sm:py-12 pb-28 lg:pb-16 overflow-x-clip">
       <button onClick={() => ctx.go({ kind: "shop" })} className="label text-[var(--dim)] py-2 hover:text-[var(--text)]">← Shop / {p.category}</button>
       <div className="lg:hidden mt-4"><p className="label text-[var(--faint)]">{p.stage} · Pre-launch</p><h1 className="font-bold uppercase leading-[0.95] tracking-tight text-4xl mt-3">{p.name}</h1><p className="label mt-3 text-[var(--silver)]">{p.tagline}</p></div>
-      <div className="mt-4 grid lg:grid-cols-2 gap-10">
-        <div>
+      <div className="mt-4 grid lg:grid-cols-2 gap-10 min-w-0">
+        <div className="min-w-0">
           <div className="relative border border-[var(--border)] bg-[var(--surface)]">
-            <img key={v.src} src={v.src} alt={v.alt} className="w-full aspect-[4/5] sm:aspect-[3/4] object-cover" />
+            <img key={v.src} src={v.src} alt={v.alt} className="w-full max-w-full h-auto max-h-[72svh] object-contain bg-[#141415]" />
             <span className="absolute top-3 left-3 bg-black/70 backdrop-blur-sm border border-white/15 text-[var(--bone)] text-[10px] font-semibold tracking-[0.2em] px-2.5 py-1.5">{p.code} · PROTOTYPE 01</span>
             <span className="absolute bottom-3 right-3 bg-black/70 backdrop-blur-sm border border-white/15 text-[var(--bone)] text-[10px] font-semibold tracking-[0.2em] px-2.5 py-1.5">{v.label.toUpperCase()}</span>
           </div>
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Product views">
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1 max-w-full min-w-0" role="group" aria-label="Product views">
             {p.gallery.map((x, i) => (
               <button key={x.label} aria-pressed={viewIdx === i} aria-label={`${x.label} view`} onClick={() => setViewIdx(i)} className={`shrink-0 w-24 border ${viewIdx === i ? "border-[var(--bone)]" : "border-[var(--border)]"}`}>
-                <img src={x.src} alt="" className="w-full aspect-square object-cover" />
+                <img src={x.src} alt="" className="w-full aspect-[4/3] object-cover" />
                 <span className="block text-[9px] font-semibold tracking-[0.12em] uppercase py-1.5 px-1 leading-tight break-words">{x.label}</span>
               </button>
             ))}
@@ -869,12 +874,12 @@ function ProductPage({ ctx, id }: { ctx: Ctx; id: string }) {
             </div>
           </div>
         </div>
-        <div>
+        <div className="min-w-0">
           <p className="label text-[var(--faint)] hidden lg:block">{p.stage} · Pre-launch</p>
           <h1 className="font-bold uppercase leading-[0.95] tracking-tight text-4xl sm:text-6xl mt-4 hidden lg:block">{p.name}</h1>
           <p className="label mt-4 text-[var(--silver)] hidden lg:block">{p.tagline}</p>
           <p className="mt-5 text-xl"><span className="font-bold">₹ —</span> <span className="text-sm text-[var(--dim)]">INR · price announced at launch · GST invoice structure ready</span></p>
-          <p className="mt-5 text-lg leading-relaxed text-[var(--dim)]">{p.desc}</p>
+          <p className="mt-5 text-lg leading-relaxed text-[var(--dim)] break-words">{p.desc}</p>
           <div className="mt-8">
             <SpecRow items={[["Colourway", "All Black"], ["Stage", "Prototype 01"], ["Sizes", p.sizes.length === 1 ? "One size" : "S – XXL"], ["Price", "At launch"]]} />
           </div>

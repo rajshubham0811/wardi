@@ -13,9 +13,11 @@ Discipline. Dominance. Purpose.
 This tree builds standalone on Vercel: `npm run build` (Vite) outputs `dist/`,
 configured in `vercel.json`. It has no dependency on the Muse space runtime.
 
-Newsletter and checkout-interest forms POST to `/api/newsletter` and
-`/api/checkout-interest`. Those functions validate input and forward it to
-`WARDI_SIGNUP_WEBHOOK_URL` (see `.env.example`). Until that env var is set in
-Vercel, they return 503 and the site says signups are not open yet — no
-submission is reported as saved unless the webhook accepts it. No payment is
+Newsletter signups POST to `/api/newsletter`, which validates the email and
+stores one private JSON record per address in the connected Vercel Blob store
+`wardi-signups` (pathname `newsletter/<sha256-of-email>.json`, deduped);
+success is only reported after the write is confirmed. Retrieve signups in
+the Vercel dashboard under Storage → wardi-signups, or via the Blob API with
+the project's `BLOB_READ_WRITE_TOKEN`. Checkout-interest still forwards to
+`WARDI_SIGNUP_WEBHOOK_URL` and returns an honest 503 until that is set. No payment is
 taken; Razorpay/GST/shipping still need real credentials before checkout opens.

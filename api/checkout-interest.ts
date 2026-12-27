@@ -1,4 +1,4 @@
-import { emailOk, forward, json } from "./_forward";
+import { emailOk, forward, json } from "./_forward.js";
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 

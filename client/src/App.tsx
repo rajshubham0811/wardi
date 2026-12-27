@@ -8,9 +8,9 @@ import { api } from "./api";
    Brand logo: supplied WARDI lockup (wardi-brand-logo.jpg), cropped clean
    of its font note; see assets/wardi-logo.png. */
 import teeMain from "./assets/tee-main.webp";
-import teeSneakMark from "./assets/tee-sneak-mark.webp";
-import teeSneakName from "./assets/tee-sneak-name.webp";
-import teeSneakSeam from "./assets/tee-sneak-seam.webp";
+import teeSneakMark from "./assets/tee-sneak-mark-v3.webp";
+import teeSneakName from "./assets/tee-sneak-name-v3.webp";
+import teeSneakSeam from "./assets/tee-sneak-seam-v3.webp";
 import teeLogo from "./assets/tee-logo.webp";
 import teeSeams from "./assets/tee-seams.webp";
 import joggerMain from "./assets/jogger-main.webp";
@@ -295,8 +295,8 @@ function TeaserHero({ ctx }: { ctx: Ctx }) {
       <div aria-hidden={false} className={`absolute inset-y-0 right-0 overflow-hidden transition-[width] duration-700 ease-out [clip-path:polygon(24%_0,100%_0,100%_100%,0_100%)] ${glimpse ? "w-[92%] lg:w-[68%]" : "w-[82%] lg:w-[56%]"}`}>
         {SNEAKS.map((s, i) => (
           <div key={s.label} className={`absolute inset-0 transition-opacity duration-1000 ${i === frame ? "opacity-100 teaser-zoom" : "opacity-0"}`}>
-            <img src={s.src} alt={i === frame ? s.alt : ""} aria-hidden={i !== frame}
-              className={`w-full h-full object-cover transition-[filter] duration-700 ${glimpse ? "brightness-110" : "brightness-100"}`}
+            <img src={s.src} alt={i === frame ? s.alt : ""} aria-hidden={i !== frame} loading="eager" fetchPriority={i === 0 ? "high" : "auto"} decoding="async"
+              className={`w-full h-full object-cover transition-[filter] duration-700 ${glimpse ? "brightness-125" : "brightness-110"}`}
               style={{ objectPosition: s.pos }} />
           </div>
         ))}
@@ -304,7 +304,7 @@ function TeaserHero({ ctx }: { ctx: Ctx }) {
         <div className="absolute inset-y-0 left-[6%] w-8 bg-white/5 blur-2xl rotate-6" aria-hidden="true" />
         <div className="teaser-sweep absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent" aria-hidden="true" />
       </div>
-      <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(90deg,#000_0%,rgba(0,0,0,0.55)_30%,rgba(0,0,0,0.05)_58%,transparent_78%)]" aria-hidden="true" />
+      <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(90deg,#000_0%,rgba(0,0,0,0.35)_18%,rgba(0,0,0,0.02)_42%,transparent_62%)] lg:bg-[linear-gradient(90deg,#000_0%,rgba(0,0,0,0.55)_30%,rgba(0,0,0,0.05)_58%,transparent_78%)]" aria-hidden="true" />
       <div className="teaser-grain absolute inset-0 pointer-events-none opacity-[0.08] mix-blend-overlay" aria-hidden="true" />
 
       {/* letterbox strip */}

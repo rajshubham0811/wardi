@@ -18,6 +18,9 @@ stores one private JSON record per address in the connected Vercel Blob store
 `wardi-signups` (pathname `newsletter/<sha256-of-email>.json`, deduped);
 success is only reported after the write is confirmed. Retrieve signups in
 the Vercel dashboard under Storage → wardi-signups, or via the Blob API with
-the project's `BLOB_READ_WRITE_TOKEN`. Checkout-interest still forwards to
-`WARDI_SIGNUP_WEBHOOK_URL` and returns an honest 503 until that is set. No payment is
-taken; Razorpay/GST/shipping still need real credentials before checkout opens.
+the project's `BLOB_READ_WRITE_TOKEN`. Checkout-interest (launch registration) POSTs to `/api/checkout-interest`,
+which validates Indian address/PIN/mobile details and stores one private JSON
+record per registration in the same Blob store under `checkout-interest/`,
+returning a real `WARDI-XXXXXXXX` reference only after the write is confirmed.
+No payment is taken and no order is created; Razorpay/GST/shipping still need
+real credentials before checkout opens.

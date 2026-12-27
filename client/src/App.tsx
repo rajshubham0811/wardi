@@ -8,142 +8,61 @@ import { api } from "./api";
    Brand logo: supplied WARDI lockup (wardi-brand-logo.jpg), cropped clean
    of its font note; see assets/wardi-logo.png. */
 import teeMain from "./assets/tee-main.webp";
-import teeFront from "./assets/tee-front.webp";
-import teeSide from "./assets/tee-side.webp";
-import teeBack from "./assets/tee-back.webp";
-import teeFabric from "./assets/tee-fabric.webp";
-import teeLabel from "./assets/tee-label.webp";
 import teeLogo from "./assets/tee-logo.webp";
 import teeSeams from "./assets/tee-seams.webp";
-import teeWoven from "./assets/tee-woven.webp";
 import joggerMain from "./assets/jogger-main.webp";
-import joggerFront from "./assets/jogger-front.webp";
-import joggerSide from "./assets/jogger-side.webp";
-import joggerBack from "./assets/jogger-back.webp";
 import joggerAction from "./assets/jogger-action.webp";
-import joggerFabric from "./assets/jogger-fabric.webp";
 import joggerDrawcord from "./assets/jogger-drawcord.webp";
 import joggerZip from "./assets/jogger-zip.webp";
 import joggerWlogo from "./assets/jogger-wlogo.webp";
-import joggerWoven from "./assets/jogger-woven.webp";
-import capMain from "./assets/cap-main.webp";
-import capFront from "./assets/cap-front.webp";
-import capSide from "./assets/cap-side.webp";
-import capBack from "./assets/cap-back.webp";
-import capInside from "./assets/cap-inside.webp";
 import capEmbroidery from "./assets/cap-embroidery.webp";
 import capClasp from "./assets/cap-clasp.webp";
 import wardiLogo from "./assets/wardi-logo.png";
 
-/* ---------- catalogue: Prototype 01, pre-launch. Specs are the board-supplied
-   prototype specs; INR prices are announced at launch, never invented. ---------- */
-type GalleryView = { src: string; label: string; alt: string };
-type Product = {
-  id: string; code: string; name: string; category: string; img: string; alt: string;
-  gallery: GalleryView[];
-  colours: { name: string; hex: string }[]; sizes: string[]; stage: string;
-  tagline: string; desc: string; details: string[]; material: string; fit: string;
-};
-const SIZES = ["S", "M", "L", "XL", "XXL"];
-const ALL_BLACK = [{ name: "All Black", hex: "#101011" }];
-const PRODUCTS: Product[] = [
-  {
-    id: "compression-01", code: "WD-001", name: "Compression T-Shirt", category: "Compression Wear",
-    img: teeMain,
-    alt: "WARDI Compression T-Shirt Prototype 01 in all black with tonal WARDI chest print and W emblem on the sleeve",
-    gallery: [
-      { src: teeMain, label: "Main", alt: "WARDI Compression T-Shirt Prototype 01, three-quarter front view, tonal chest print and sleeve W emblem" },
-      { src: teeFront, label: "Front", alt: "Front view of the all-black WARDI compression tee with tonal WARDI chest print" },
-      { src: teeSide, label: "Side", alt: "Side view of the WARDI compression tee showing the W emblem on the sleeve" },
-      { src: teeBack, label: "Back", alt: "Back view of the WARDI compression tee with W emblem at the neck and vertical spine text" },
-      { src: teeFabric, label: "Fabric", alt: "Macro detail of the premium performance fabric" },
-      { src: teeLabel, label: "Inner label", alt: "Heat-sealed inner neck label with WARDI and W emblems" },
-      { src: teeLogo, label: "Logo print", alt: "Macro detail of the tonal premium WARDI logo print" },
-      { src: teeSeams, label: "Seams", alt: "Macro detail of flatlock seams" },
-      { src: teeWoven, label: "Woven label", alt: "Minimal woven WARDI label at the hem" },
-    ],
-    colours: ALL_BLACK, sizes: SIZES, stage: "Prototype 01 · hero piece",
-    tagline: "Not just a tee. It's your second skin. Built for more.",
-    desc: "Engineered for performance. Built to move. The WARDI compression tee is designed to support your grind with a second-skin fit — enhancing strength, endurance and focus in every rep. Tonal WARDI chest print, W emblem on the sleeve, nothing that doesn't earn its place.",
-    details: [
-      "4-way stretch — maximum mobility in every direction",
-      "Moisture wicking — keeps you dry and focused",
-      "Muscle support — compression fit to enhance performance and reduce fatigue",
-      "Flatlock seams — minimise chafing, maximise comfort",
-      "Lightweight — feels like a second skin",
-      "Heat-sealed inner label · premium logo print · minimal woven label",
-    ],
-    material: "75% nylon / 25% spandex (Prototype 01 board specification). Final production composition is confirmed before orders open.",
-    fit: "Compression fit, second-skin feel. Size up for a regular training fit. Final measurements publish with the size chart at launch.",
-  },
-  {
-    id: "jogger-01", code: "WD-002", name: "Baggy Jogger", category: "Joggers",
-    img: joggerMain,
-    alt: "WARDI Baggy Jogger Prototype 01 in all black, front and back views, wide-leg silhouette with tonal WARDI print",
-    gallery: [
-      { src: joggerMain, label: "Main", alt: "WARDI Baggy Jogger Prototype 01 front and back, baggy wide-leg fit in all black" },
-      { src: joggerFront, label: "Front", alt: "Front view of the baggy wide-leg jogger worn with hands in pockets" },
-      { src: joggerSide, label: "Side", alt: "Side view of the baggy jogger showing the wide leg and tonal W emblem" },
-      { src: joggerBack, label: "Back", alt: "Back view of the baggy jogger with hidden zip pocket" },
-      { src: joggerAction, label: "In motion", alt: "The baggy jogger worn in motion against a concrete wall — built to move, made to lead" },
-      { src: joggerFabric, label: "Fabric", alt: "Macro detail of the heavyweight 400 GSM fabric" },
-      { src: joggerDrawcord, label: "Drawcord", alt: "Premium drawcord with metal tips at the waistband" },
-      { src: joggerZip, label: "Zip pocket", alt: "Hidden zip pocket detail" },
-      { src: joggerWlogo, label: "W logo", alt: "Reflective W logo patch detail" },
-      { src: joggerWoven, label: "Woven label", alt: "Premium woven WARDI label detail" },
-    ],
-    colours: ALL_BLACK, sizes: SIZES, stage: "Prototype 01 · launch range",
-    tagline: "Built to move. Made to lead.",
-    desc: "WARDI is not just what you wear, it's what you stand for. Engineered for the relentless — a baggy dominant silhouette in heavyweight fabric, built for those who lead in silence and let their standards speak. We don't follow comfort. We command it.",
-    details: [
-      "Premium heavyweight fabric — 400 GSM cotton blend for structure, durability and all-day comfort",
-      "Baggy dominant fit — relaxed through hip and thigh, wide leg opening, powerful silhouette",
-      "Tactical pockets — dual side pockets and hidden zip pocket for secure storage",
-      "Adjustable waist — elastic waistband with internal drawcord, metal tips",
-      "Reinforced details — bar-tacked stress points and premium hardware built to endure",
-      "Woven branding — reflective W logo and premium woven label, subtle yet bold",
-    ],
-    material: "70% cotton / 30% polyester, 400 GSM (Prototype 01 board specification). Final production composition is confirmed before orders open.",
-    fit: "Baggy fit, wide leg. Relaxed through hip and thigh. Final measurements publish with the size chart at launch.",
-  },
-  {
-    id: "cap-01", code: "WD-003", name: "WARDI Cap", category: "Accessories",
-    img: capMain,
-    alt: "WARDI Cap Prototype 01 in all black with 3D embroidered tonal WARDI front logo and W emblem on the side",
-    gallery: [
-      { src: capMain, label: "Main", alt: "WARDI Cap Prototype 01 three-quarter view, 3D embroidered tonal front logo and side W emblem" },
-      { src: capFront, label: "Front", alt: "Front view of the structured all-black cap with embroidered WARDI logo" },
-      { src: capSide, label: "Side", alt: "Side view of the cap showing tonal side embroidery and W emblem" },
-      { src: capBack, label: "Back", alt: "Back view of the cap with adjustable strap and metal clasp" },
-      { src: capInside, label: "Inside", alt: "Inside of the cap showing internal branded taping" },
-      { src: capEmbroidery, label: "Embroidery", alt: "Macro detail of the 3D embroidered WARDI front logo" },
-      { src: capClasp, label: "Clasp", alt: "Adjustable metal clasp engraved with the W emblem" },
-    ],
-    colours: ALL_BLACK, sizes: ["One size"], stage: "Prototype 01 · launch range",
-    tagline: "Minimal. Tactical. Ruthless.",
-    desc: "The WARDI cap represents discipline, strength and silent dominance. Premium 6-panel cotton twill, 3D embroidered tonal front logo, W emblem at the side, metal clasp at the back. Built for those who lead in silence and let their standards speak.",
-    details: [
-      "Premium 6-panel cotton twill",
-      "3D embroidered front logo — tonal, black on black",
-      "Side tonal embroidery — W emblem",
-      "Adjustable metal clasp with W emblem",
-      "Internal branded taping",
-      "Structured fit",
-    ],
-    material: "Premium cotton twill, metal hardware (Prototype 01 board specification). Final production composition is confirmed before orders open.",
-    fit: "Structured fit, adjustable metal clasp. One size.",
-  },
-];
-const CATEGORIES = ["All", "Compression Wear", "Joggers", "Accessories", "Performance T-Shirts", "Lifestyle Essentials"];
-const FUTURE = [
-  { name: "Performance T-Shirts", note: "In development" },
-  { name: "Lifestyle Essentials", note: "Later phase" },
-  { name: "WARDI Trials / Forge", note: "Community experiences — long-term vision" },
-];
+import { PRODUCTS, CATEGORIES, FUTURE, type Product } from "./catalog";
 
 type BagItem = { productId: string; size: string; colour: string; qty: number };
 type View = { kind: "home" } | { kind: "shop"; category?: string } | { kind: "product"; id: string }
-  | { kind: "philosophy" } | { kind: "checkout" } | { kind: "account" } | { kind: "info"; page: string };
+  | { kind: "philosophy" } | { kind: "checkout" } | { kind: "account" } | { kind: "info"; page: string }
+  | { kind: "notfound"; path: string };
+
+/* Hash routing so every view is deep-linkable and survives refresh on both
+   the live site and the Space; plain paths (/shop, /product/...) are also
+   parsed on first load and served by the SPA rewrite. */
+function parseRoute(raw: string): View {
+  const [pathPart, queryPart] = raw.replace(/^#/, "").split("?");
+  const parts = (pathPart ?? "/").split("/").filter(Boolean).map(decodeURIComponent);
+  const q = new URLSearchParams(queryPart ?? "");
+  if (parts.length === 0) return { kind: "home" };
+  if (parts[0] === "shop" && parts.length === 1) {
+    const c = q.get("category");
+    return { kind: "shop", category: c && CATEGORIES.includes(c) ? c : "All" };
+  }
+  if (parts[0] === "product" && parts.length === 2 && PRODUCTS.some((x) => x.id === parts[1])) return { kind: "product", id: parts[1]! };
+  if (parts[0] === "philosophy" && parts.length === 1) return { kind: "philosophy" };
+  if (parts[0] === "checkout" && parts.length === 1) return { kind: "checkout" };
+  if (parts[0] === "account" && parts.length === 1) return { kind: "account" };
+  if (parts[0] === "info" && parts.length === 2) return { kind: "info", page: parts[1]! };
+  return { kind: "notfound", path: raw };
+}
+function routeFor(v: View): string {
+  switch (v.kind) {
+    case "home": return "#/";
+    case "shop": return v.category && v.category !== "All" ? `#/shop?category=${encodeURIComponent(v.category)}` : "#/shop";
+    case "product": return `#/product/${v.id}`;
+    case "philosophy": return "#/philosophy";
+    case "checkout": return "#/checkout";
+    case "account": return "#/account";
+    case "info": return `#/info/${v.page}`;
+    case "notfound": return v.path.startsWith("#") ? v.path : `#${v.path}`;
+  }
+}
+function initialView(): View {
+  if (typeof window === "undefined") return { kind: "home" };
+  if (window.location.hash.startsWith("#/")) return parseRoute(window.location.hash);
+  if (window.location.pathname !== "/") return parseRoute(window.location.pathname + window.location.search);
+  return { kind: "home" };
+}
 
 function load<T>(key: string, fallback: T): T {
   try { const v = localStorage.getItem(key); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
@@ -174,9 +93,13 @@ const btnPrimary = "bg-[var(--bone)] text-[var(--ink)] font-semibold tracking-[0
 const btnGhost = "border border-[var(--border)] text-[var(--text)] font-semibold tracking-[0.18em] text-[13px] px-7 py-4 inline-flex items-center justify-center gap-3 hover:border-[var(--silver)] transition-colors";
 
 export function App() {
-  const [view, setView] = useState<View>({ kind: "home" });
+  const [view, setView] = useState<View>(initialView);
   const [bag, setBag] = useState<BagItem[]>(() =>
-    load<BagItem[]>("wardi-bag", []).filter((i) => PRODUCTS.some((p) => p.id === i.productId)));
+    load<BagItem[]>("wardi-bag", []).filter((i) => {
+      const p = PRODUCTS.find((x) => x.id === i.productId);
+      return !!p && p.sizes.includes(i.size) && p.colours.some((c) => c.name === i.colour)
+        && Number.isFinite(i.qty) && i.qty >= 1 && i.qty <= 99;
+    }).map((i) => ({ ...i, qty: Math.floor(i.qty) })));
   const [wishlist, setWishlist] = useState<string[]>(() =>
     load<string[]>("wardi-wishlist", []).filter((id) => PRODUCTS.some((p) => p.id === id)));
   const [bagOpen, setBagOpen] = useState(false);
@@ -190,13 +113,42 @@ export function App() {
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(""), 3200); return () => clearTimeout(t); }, [toast]);
 
   const bagCount = bag.reduce((n, i) => n + i.qty, 0);
-  const go = (v: View) => { setView(v); setMenuOpen(false); setSearchOpen(false); };
-  const addToBag = (p: Product, size: string, colour: string) => {
+  const go = (v: View) => {
+    setView(v); setMenuOpen(false); setSearchOpen(false);
+    const route = routeFor(v);
+    if (window.location.hash !== route) window.history.pushState(null, "", route);
+  };
+  useEffect(() => {
+    const onNav = () => setView(initialView());
+    window.addEventListener("popstate", onNav);
+    window.addEventListener("hashchange", onNav);
+    return () => { window.removeEventListener("popstate", onNav); window.removeEventListener("hashchange", onNav); };
+  }, []);
+  useEffect(() => {
+    const titles: Record<View["kind"], string> = {
+      home: "WARDI — Earned, Not Given | Premium Performance-Lifestyle Apparel",
+      shop: "Shop Prototype 01 — WARDI", product: "Prototype 01 — WARDI",
+      philosophy: "Our Philosophy — WARDI", checkout: "Launch Registration — WARDI",
+      account: "Your Standard — WARDI", info: "WARDI", notfound: "Not Found — WARDI",
+    };
+    document.title = view.kind === "product"
+      ? `${PRODUCTS.find((x) => x.id === view.id)?.name ?? "Prototype 01"} — WARDI`
+      : titles[view.kind];
+  }, [view]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenuOpen(false); setSearchOpen(false); setBagOpen(false); setQuick(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const addToBag = (p: Product, size: string, colour: string, openDrawer = true) => {
     setBag((b) => {
       const ex = b.find((i) => i.productId === p.id && i.size === size && i.colour === colour);
       return ex ? b.map((i) => (i === ex ? { ...i, qty: i.qty + 1 } : i)) : [...b, { productId: p.id, size, colour, qty: 1 }];
     });
-    setQuick(null); setBagOpen(true);
+    setQuick(null); if (openDrawer) setBagOpen(true);
   };
   const toggleWish = (id: string) => {
     setWishlist((w) => (w.includes(id) ? w.filter((x) => x !== id) : [...w, id]));
@@ -239,6 +191,7 @@ export function App() {
       {view.kind === "checkout" && <Checkout bag={bag} go={go} clearBag={() => setBag([])} />}
       {view.kind === "account" && <Account ctx={ctx} />}
       {view.kind === "info" && <InfoPage page={view.page} go={go} />}
+      {view.kind === "notfound" && <NotFound go={go} />}
 
       <Footer go={go} />
 
@@ -263,7 +216,7 @@ export function App() {
 
 type Ctx = {
   go: (v: View) => void;
-  addToBag: (p: Product, size: string, colour: string) => void;
+  addToBag: (p: Product, size: string, colour: string, openDrawer?: boolean) => void;
   toggleWish: (id: string) => void;
   wishlist: string[];
   setQuick: (p: Product | null) => void;
@@ -376,7 +329,7 @@ function TeaserHero({ ctx }: { ctx: Ctx }) {
             onPointerUp={() => setGlimpse(false)}
             onPointerLeave={() => setGlimpse(false)}
             onPointerCancel={() => setGlimpse(false)}
-            onKeyDown={(e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) setGlimpse(true); }}
+            onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) setGlimpse(true); } }}
             onKeyUp={() => setGlimpse(false)}
             onBlur={() => setGlimpse(false)}
             onContextMenu={(e) => e.preventDefault()}
@@ -514,7 +467,7 @@ function Dossier({ p, index, ctx }: { p: Product; index: number; ctx: Ctx }) {
               onPointerUp={() => setGlimpse(false)}
               onPointerLeave={() => setGlimpse(false)}
               onPointerCancel={() => setGlimpse(false)}
-              onKeyDown={(e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) setGlimpse(true); }}
+              onKeyDown={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) setGlimpse(true); } }}
               onKeyUp={() => setGlimpse(false)}
               onBlur={() => setGlimpse(false)}
               onContextMenu={(e) => e.preventDefault()}
@@ -775,8 +728,8 @@ function QuickView({ p, ctx, close }: { p: Product; ctx: Ctx; close: () => void 
   const [colour, setColour] = useState(p.colours[0]?.name ?? "");
   const [err, setErr] = useState("");
   return (
-    <div className="fixed inset-0 z-[60] bg-black/70 flex items-end sm:items-center justify-center" role="dialog" aria-label={`Quick add ${p.name}`}>
-      <div className="bg-[var(--bg)] border border-[var(--border)] w-full max-w-2xl max-h-[92svh] overflow-y-auto pb-safe">
+    <div className="fixed inset-0 z-[60] bg-black/70 flex items-end sm:items-center justify-center" role="dialog" aria-label={`Quick add ${p.name}`} onClick={close}>
+      <div className="bg-[var(--bg)] border border-[var(--border)] w-full max-w-2xl max-h-[92svh] overflow-y-auto pb-safe" onClick={(e) => e.stopPropagation()}>
         <div className="grid sm:grid-cols-2">
           <img src={p.img} alt={p.alt} className="w-full h-56 sm:h-full object-cover" />
           <div className="p-6">
@@ -840,8 +793,8 @@ function Shop({ ctx, initialCategory }: { ctx: Ctx; initialCategory: string }) {
           <select id="f-size" value={size} onChange={(e) => setSize(e.target.value)} className={`${selectCls} mt-2`}>{sizes.map((s) => <option key={s}>{s}</option>)}</select></div>
         <div><label htmlFor="f-colour" className="label text-[var(--dim)]">Colour</label>
           <select id="f-colour" value={colour} onChange={(e) => setColour(e.target.value)} className={`${selectCls} mt-2`}>{colours.map((c) => <option key={c}>{c}</option>)}</select></div>
-        <div><label htmlFor="f-price" className="label text-[var(--dim)]">Price (INR)</label>
-          <select id="f-price" className={`${selectCls} mt-2`} aria-label="Price filter, announced at launch"><option>Announced at launch</option></select></div>
+        <div><span className="label text-[var(--dim)]">Price (INR)</span>
+          <p className="mt-2 border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-sm text-[var(--dim)]">Announced at launch</p></div>
         <div><label htmlFor="f-sort" className="label text-[var(--dim)]">Sort</label>
           <select id="f-sort" value={sort} onChange={(e) => setSort(e.target.value)} className={`${selectCls} mt-2`}>
             <option value="featured">Featured</option><option value="name">Name A–Z</option>
@@ -929,13 +882,13 @@ function ProductPage({ ctx, id }: { ctx: Ctx; id: string }) {
           {err && <p role="alert" className="mt-2 text-sm font-medium text-red-300">{err}</p>}
           <div className="mt-4 hidden lg:flex gap-3">
             <button className="flex-1 bg-[var(--bone)] text-[var(--ink)] font-semibold tracking-[0.18em] text-[13px] py-4 hover:bg-white" onClick={() => { if (!needSize()) ctx.addToBag(p, size, colour); }}>ADD TO BAG</button>
-            <button className="flex-1 border border-[var(--silver)] font-semibold tracking-[0.18em] text-[13px] py-4 hover:bg-[var(--surface)]" onClick={() => { if (!needSize()) { ctx.addToBag(p, size, colour); ctx.go({ kind: "checkout" }); } }}>BUY NOW</button>
+            <button className="flex-1 border border-[var(--silver)] font-semibold tracking-[0.18em] text-[13px] py-4 hover:bg-[var(--surface)]" onClick={() => { if (!needSize()) { ctx.addToBag(p, size, colour, false); ctx.go({ kind: "checkout" }); } }}>REGISTER INTEREST</button>
             <button aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} aria-pressed={wished} onClick={() => ctx.toggleWish(p.id)} className="border border-[var(--border)] px-4 hover:border-[var(--silver)]"><IconHeart filled={wished} /></button>
           </div>
           <div className="mt-10 divide-y divide-[var(--border)] border-y border-[var(--border)]">
             {[
-              ["Features — Prototype 01 board", p.details.join(" · ")],
-              ["Material & composition", p.material],
+              ["Features — sealed until launch", "The full feature list sits on the sealed Prototype 01 board and opens with the launch reveal. What is cleared to know: " + p.tagline],
+              ["Material & composition", "Withheld until launch. Composition is confirmed for production and published before orders open — nothing is claimed before then."],
               ["Fit", p.fit],
               ["Care", "Care instructions ship with the garment and publish here at launch."],
               ["Shipping & returns", "India-wide shipping with PIN-code serviceability, rates and returns policy publish when checkout opens. No orders or payments are taken before then."],
@@ -973,14 +926,8 @@ function ProductPage({ ctx, id }: { ctx: Ctx; id: string }) {
               <p className="mt-4 text-[var(--dim)] leading-relaxed">One size, structured fit, adjustable metal clasp. Final measurements publish with production samples at launch.</p>
             ) : (
               <>
-                <p className="mt-3 text-[var(--dim)]">Final garment measurements publish with production samples. Until then, use this fit intent:</p>
-                <table className="mt-5 w-full text-sm">
-                  <thead><tr className="border-b border-[var(--silver)] text-left"><th className="py-2 pr-3 label">Size</th><th className="py-2 pr-3 label">Chest (in)</th><th className="py-2 label">Intent</th></tr></thead>
-                  <tbody>{[["S", "36–38"], ["M", "38–40"], ["L", "40–42"], ["XL", "42–44"], ["XXL", "44–46"]].map(([s, c]) => (
-                    <tr key={s} className="border-b border-[var(--border)]"><td className="py-2.5 pr-3 font-bold">{s}</td><td className="py-2.5 pr-3 tabular-nums">{c}</td><td className="py-2.5 text-[var(--dim)]">{p.id === "compression-01" ? "Second-skin; size up for regular" : "Baggy wide leg"}</td></tr>
-                  ))}</tbody>
-                </table>
-                <p className="mt-4 text-xs text-[var(--dim)]">Indicative body measurements only — confirm against the published chart before ordering at launch.</p>
+                <p className="mt-3 text-[var(--dim)] leading-relaxed">Sizes run S–XXL. {p.fit}</p>
+                <p className="mt-4 text-sm text-[var(--dim)] leading-relaxed">Final garment measurements publish with production samples at launch — we won't print numbers we haven't measured. Register your size now; confirm against the published chart before paying anything.</p>
               </>
             )}
           </div>
@@ -994,8 +941,8 @@ function ProductPage({ ctx, id }: { ctx: Ctx; id: string }) {
 function BagDrawer({ bag, setBag, close, go }: { bag: BagItem[]; setBag: (b: BagItem[]) => void; close: () => void; go: (v: View) => void }) {
   const setQty = (i: number, qty: number) => setBag(bag.map((x, j) => (j === i ? { ...x, qty } : x)).filter((x) => x.qty > 0));
   return (
-    <div className="fixed inset-0 z-[60] bg-black/70" role="dialog" aria-label="Shopping bag">
-      <div className="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[var(--bg)] border-l border-[var(--border)] flex flex-col">
+    <div className="fixed inset-0 z-[60] bg-black/70" role="dialog" aria-label="Shopping bag" onClick={close}>
+      <div className="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[var(--bg)] border-l border-[var(--border)] flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border)]">
           <h2 className="font-bold uppercase tracking-tight text-xl">Your bag</h2>
           <button className="p-2" aria-label="Close bag" onClick={close}><IconX /></button>
@@ -1071,6 +1018,7 @@ function SearchOverlay({ ctx, close }: { ctx: Ctx; close: () => void }) {
 function Checkout({ bag, go, clearBag }: { bag: BagItem[]; go: (v: View) => void; clearBag: () => void }) {
   const [form, setForm] = useState({ name: "", email: "", phone: "", address: "", city: "", state: "", pinCode: "", discount: "" });
   const [err, setErr] = useState("");
+  const [discountMsg, setDiscountMsg] = useState("");
   const [done, setDone] = useState<{ reference: string; message: string } | null>(null);
   const itemsText = bag.map((i) => {
     const p = PRODUCTS.find((x) => x.id === i.productId);
@@ -1078,7 +1026,7 @@ function Checkout({ bag, go, clearBag }: { bag: BagItem[]; go: (v: View) => void
   }).join("; ");
   const submitM = useMutation({
     mutationFn: () => api.submitCheckoutInterest({
-      name: form.name, email: form.email, phone: form.phone, address: form.address,
+      name: form.name, email: form.email, phone: form.phone.replace(/[\s-]/g, "").replace(/^\+91/, ""), address: form.address,
       city: form.city, state: form.state, pinCode: form.pinCode, items: itemsText,
     }),
     onSuccess: (r) => { setDone(r); clearBag(); try { localStorage.setItem("wardi-registration", JSON.stringify({ reference: r.reference, items: itemsText, city: form.city, pinCode: form.pinCode, at: new Date().toISOString() })); } catch { /* ignore */ } },
@@ -1090,7 +1038,8 @@ function Checkout({ bag, go, clearBag }: { bag: BagItem[]; go: (v: View) => void
   const onSubmit = (ev: FormEvent) => {
     ev.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return setErr("Enter a valid email address.");
-    if (!/^[6-9]\d{9}$/.test(form.phone.trim())) return setErr("Enter a 10-digit Indian mobile number.");
+    const phone = form.phone.replace(/[\s-]/g, "").replace(/^\+91/, "").replace(/^91(?=[6-9]\d{9}$)/, "");
+    if (!/^[6-9]\d{9}$/.test(phone)) return setErr("Enter a 10-digit Indian mobile number.");
     if (!/^[1-9]\d{5}$/.test(form.pinCode.trim())) return setErr("Enter a valid 6-digit PIN code.");
     if (form.name.trim().length < 2 || form.address.trim().length < 8 || !form.city.trim() || !form.state.trim()) return setErr("Complete name, address, city and state.");
     setErr(""); submitM.mutate();
@@ -1128,7 +1077,13 @@ function Checkout({ bag, go, clearBag }: { bag: BagItem[]; go: (v: View) => void
           <div><label htmlFor="co-city" className={labelCls}>City</label><input id="co-city" autoComplete="address-level2" value={form.city} onChange={set("city")} className={inputCls} /></div>
           <div><label htmlFor="co-state" className={labelCls}>State</label><input id="co-state" autoComplete="address-level1" value={form.state} onChange={set("state")} className={inputCls} /></div>
           <div><label htmlFor="co-pin" className={labelCls}>PIN code</label><input id="co-pin" inputMode="numeric" autoComplete="postal-code" value={form.pinCode} onChange={set("pinCode")} placeholder="110001" className={inputCls} /></div>
-          <div><label htmlFor="co-discount" className={labelCls}>Discount code</label><input id="co-discount" value={form.discount} onChange={set("discount")} placeholder="Applies at launch checkout" className={inputCls} /></div>
+          <div><label htmlFor="co-discount" className={labelCls}>Discount code</label>
+            <div className="flex gap-2">
+              <input id="co-discount" value={form.discount} onChange={set("discount")} placeholder="Optional" className={inputCls} />
+              <button type="button" className="shrink-0 border border-[var(--border)] px-4 font-semibold tracking-[0.14em] text-[12px] hover:border-[var(--silver)]" onClick={() => setDiscountMsg(form.discount.trim() ? "Codes activate at launch checkout — nothing to apply today, and ₹0 is due." : "Enter a code first. Codes activate at launch checkout.")}>APPLY</button>
+            </div>
+            {discountMsg && <p role="status" className="mt-2 text-sm text-[var(--dim)]">{discountMsg}</p>}
+          </div>
         </div>
         {err && <p role="alert" className="mt-4 text-sm font-medium text-red-300">{err}</p>}
         <button type="submit" disabled={submitM.isPending} className="mt-8 w-full sm:w-auto bg-[var(--bone)] text-[var(--ink)] font-semibold tracking-[0.18em] text-[13px] px-10 py-4 disabled:opacity-60">
@@ -1175,7 +1130,7 @@ function Philosophy({ ctx }: { ctx: Ctx }) {
           <figure className="relative order-1 lg:order-2 border-b lg:border-b-0 lg:border-l border-[var(--border)] bg-[var(--surface)]">
             <img src={joggerMain} alt="WARDI Baggy Jogger Prototype 01, front and back views in all black" className="w-full h-[48svh] lg:h-full object-cover object-[50%_20%]" />
             <figcaption className="absolute bottom-0 inset-x-0 px-4 py-3 bg-black/55 backdrop-blur-sm border-t border-white/10">
-              <span className="text-[10px] font-semibold tracking-[0.26em]">WD-002 · BAGGY JOGGER — PROTOTYPE 01 · 400 GSM</span>
+              <span className="text-[10px] font-semibold tracking-[0.26em]">WD-002 · BAGGY JOGGER — PROTOTYPE 01 · SEALED</span>
             </figcaption>
           </figure>
         </div>
@@ -1246,20 +1201,22 @@ function Account({ ctx }: { ctx: Ctx }) {
           <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-12">{wished.map((p) => <ProductCard key={p.id} p={p} ctx={ctx} />)}</div>
         ) : <p className="mt-4 text-[var(--dim)]">Nothing saved yet. Tap the heart on any piece to keep it here.</p>}
       </section>
+      <div className="mt-16 -mx-5 sm:-mx-6"><Newsletter /></div>
     </main>
   );
 }
 
 const INFO: Record<string, { title: string; body: string[] }> = {
-  contact: { title: "Contact", body: ["WARDI is pre-launch and building in the open. The fastest way to reach the team is through the newsletter — launch updates, sizing and Prototype 01 access land there first.", "Official contact email and social channels publish here at launch. We won't list addresses that aren't monitored yet."] },
-  faq: { title: "FAQs", body: ["When does WARDI launch? Prototype 01 is pre-launch. Join the formation for the date — we announce it when stock, pricing and checkout are genuinely ready.", "What will it cost? INR pricing publishes at launch, GST included. Nothing on this site invents a price before then.", "Can I order now? You can build a bag and register checkout interest. No payment is taken until Razorpay checkout opens.", "What are the pieces made of? The Prototype 01 boards specify: compression tee 75% nylon / 25% spandex; baggy jogger 70% cotton / 30% polyester at 400 GSM; cap in premium cotton twill with metal hardware. Final production composition is confirmed before orders open.", "Is there a women's range? Not at launch. Prototype 01 is men's apparel and the cap; expansion follows validation."] },
+  contact: { title: "Contact", body: ["WARDI is pre-launch and building in the open. Find us on Instagram at @wardixlabs — and join the formation on the homepage for launch updates, sizing and Prototype 01 access.", "Official contact email publishes here at launch. We won't list addresses that aren't monitored yet."] },
+  faq: { title: "FAQs", body: ["When does WARDI launch? Prototype 01 is pre-launch. Join the formation for the date — we announce it when stock, pricing and checkout are genuinely ready.", "What will it cost? INR pricing publishes at launch, GST included. Nothing on this site invents a price before then.", "Can I order now? You can build a bag and register checkout interest. No payment is taken until Razorpay checkout opens.", "What are the pieces made of? Material and construction are sealed on the Prototype 01 boards until the launch reveal. Final production composition is confirmed and published before orders open.", "Is there a women's range? Not at launch. Prototype 01 is men's apparel and the cap; expansion follows validation."] },
   shipping: { title: "Shipping & returns", body: ["Shipping rates, delivery timelines, PIN-code serviceability and the returns/exchange policy publish when checkout opens, configured for India-first delivery.", "Until then no orders are taken and no delivery promises are made. Registered interest holders get the policy before anyone is asked to pay."] },
   privacy: { title: "Privacy policy", body: ["This site stores only what you give it: your email for the newsletter, and delivery details if you register checkout interest. Bag and wishlist live in your browser.", "Your details are used to notify you about launch and to prepare your order. They are not sold. A full privacy policy publishes with live checkout and payments."] },
   terms: { title: "Terms & conditions", body: ["WARDI is pre-launch. Product imagery is from the Prototype 01 specification boards; final photography, measurements and INR pricing publish before orders open. Board specifications are prototype specs, confirmed for production before sale.", "Registering checkout interest is not an order and takes no payment. Full terms of sale publish with live checkout."] },
   about: { title: "About WARDI", body: ["WARDI is an Indian premium performance-lifestyle brand in formation: athletic functionality, tactical design language and contemporary streetwear under one standard — discipline, dominance, purpose. Earned, not given.", "Prototype 01 is three all-black pieces: the compression tee, the baggy jogger and the cap. Apparel first, ecosystem later. See Our Philosophy for the full story."] },
 };
 function InfoPage({ page, go }: { page: string; go: (v: View) => void }) {
-  const info = INFO[page] ?? INFO.about!;
+  const info = INFO[page];
+  if (!info) return <NotFound go={go} />;
   return (
     <main className="max-w-3xl mx-auto px-5 sm:px-6 py-12 sm:py-16">
       <Logo className="w-36 h-auto" alt="WARDI® — Earned, not given." />
@@ -1268,6 +1225,21 @@ function InfoPage({ page, go }: { page: string; go: (v: View) => void }) {
         {info.body.map((b) => <p key={b.slice(0, 24)}>{b}</p>)}
       </div>
       <button onClick={() => go({ kind: "shop" })} className={`${btnPrimary} mt-10`}>EXPLORE COLLECTION</button>
+    </main>
+  );
+}
+
+function NotFound({ go }: { go: (v: View) => void }) {
+  return (
+    <main className="max-w-2xl mx-auto px-5 py-20 text-center">
+      <div className="flex justify-center"><Logo className="w-48 h-auto" alt="WARDI® — Earned, not given." /></div>
+      <p className="label text-[var(--faint)] mt-10">404 · File not found</p>
+      <h1 className="font-bold uppercase tracking-tight text-5xl sm:text-6xl leading-none mt-4">Nothing here.<br />Yet.</h1>
+      <p className="mt-5 text-[var(--dim)]">This page is sealed, moved, or never existed. The standard is back this way.</p>
+      <div className="mt-9 flex flex-wrap justify-center gap-3">
+        <button onClick={() => go({ kind: "home" })} className={btnPrimary}>HOME</button>
+        <button onClick={() => go({ kind: "shop" })} className={btnGhost}>SHOP PROTOTYPE 01</button>
+      </div>
     </main>
   );
 }
@@ -1288,7 +1260,7 @@ function Footer({ go }: { go: (v: View) => void }) {
           <Logo className="w-64 sm:w-80 h-auto" alt="WARDI® — Earned, not given." />
           <p className="label mt-5 text-[var(--silver)]">Discipline. Dominance. Purpose.</p>
           <p className="mt-4 text-[var(--dim)] max-w-sm leading-relaxed">Premium performance-lifestyle apparel. Designed in India. Prototype 01 — pre-launch. Earned, not given.</p>
-          <p className="mt-5 text-sm text-[var(--faint)]">Instagram and official channels publish at launch.</p>
+          <p className="mt-5 text-sm"><a href="https://www.instagram.com/wardixlabs" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-4 hover:text-[var(--silver)]">Instagram — @wardixlabs</a></p>
         </div>
         <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
           {col("Shop", [["All pieces", { kind: "shop" }], ["Compression Wear", { kind: "shop", category: "Compression Wear" }], ["Joggers", { kind: "shop", category: "Joggers" }], ["Accessories", { kind: "shop", category: "Accessories" }]])}

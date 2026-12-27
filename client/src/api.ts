@@ -1,6 +1,6 @@
 // Vercel API client. The serverless functions in /api validate input and
-// forward it to WARDI_SIGNUP_WEBHOOK_URL when configured; until then they
-// return an honest error instead of pretending a signup was saved.
+// store it in the private Vercel Blob store; success is only reported after
+// the write is confirmed.
 async function post<T>(path: string, body: unknown): Promise<T> {
   const res = await fetch(path, {
     method: "POST",

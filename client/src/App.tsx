@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "./api";
 
 /* Prototype 01 boards supplied by Shubham (workspace/wardi-assets/).
-   Panels cropped from the boards; full boards shown as spec sheets.
+   Panels cropped from the boards; the full boards themselves are sealed
+   pre-launch and never rendered — only sneaks and clues surface.
    Brand logo: supplied WARDI lockup (wardi-brand-logo.jpg), cropped clean
    of its font note; see assets/wardi-logo.png. */
 import teeMain from "./assets/tee-main.webp";
@@ -15,7 +16,6 @@ import teeLabel from "./assets/tee-label.webp";
 import teeLogo from "./assets/tee-logo.webp";
 import teeSeams from "./assets/tee-seams.webp";
 import teeWoven from "./assets/tee-woven.webp";
-import teeBoard from "./assets/tee-board.webp";
 import joggerMain from "./assets/jogger-main.webp";
 import joggerFront from "./assets/jogger-front.webp";
 import joggerSide from "./assets/jogger-side.webp";
@@ -26,7 +26,6 @@ import joggerDrawcord from "./assets/jogger-drawcord.webp";
 import joggerZip from "./assets/jogger-zip.webp";
 import joggerWlogo from "./assets/jogger-wlogo.webp";
 import joggerWoven from "./assets/jogger-woven.webp";
-import joggerBoard from "./assets/jogger-board.webp";
 import capMain from "./assets/cap-main.webp";
 import capFront from "./assets/cap-front.webp";
 import capSide from "./assets/cap-side.webp";
@@ -34,7 +33,6 @@ import capBack from "./assets/cap-back.webp";
 import capInside from "./assets/cap-inside.webp";
 import capEmbroidery from "./assets/cap-embroidery.webp";
 import capClasp from "./assets/cap-clasp.webp";
-import capBoard from "./assets/cap-board.webp";
 import wardiLogo from "./assets/wardi-logo.png";
 
 /* ---------- catalogue: Prototype 01, pre-launch. Specs are the board-supplied
@@ -42,7 +40,7 @@ import wardiLogo from "./assets/wardi-logo.png";
 type GalleryView = { src: string; label: string; alt: string };
 type Product = {
   id: string; code: string; name: string; category: string; img: string; alt: string;
-  gallery: GalleryView[]; board: string;
+  gallery: GalleryView[];
   colours: { name: string; hex: string }[]; sizes: string[]; stage: string;
   tagline: string; desc: string; details: string[]; material: string; fit: string;
 };
@@ -64,7 +62,6 @@ const PRODUCTS: Product[] = [
       { src: teeSeams, label: "Seams", alt: "Macro detail of flatlock seams" },
       { src: teeWoven, label: "Woven label", alt: "Minimal woven WARDI label at the hem" },
     ],
-    board: teeBoard,
     colours: ALL_BLACK, sizes: SIZES, stage: "Prototype 01 · hero piece",
     tagline: "Not just a tee. It's your second skin. Built for more.",
     desc: "Engineered for performance. Built to move. The WARDI compression tee is designed to support your grind with a second-skin fit — enhancing strength, endurance and focus in every rep. Tonal WARDI chest print, W emblem on the sleeve, nothing that doesn't earn its place.",
@@ -95,7 +92,6 @@ const PRODUCTS: Product[] = [
       { src: joggerWlogo, label: "W logo", alt: "Reflective W logo patch detail" },
       { src: joggerWoven, label: "Woven label", alt: "Premium woven WARDI label detail" },
     ],
-    board: joggerBoard,
     colours: ALL_BLACK, sizes: SIZES, stage: "Prototype 01 · launch range",
     tagline: "Built to move. Made to lead.",
     desc: "WARDI is not just what you wear, it's what you stand for. Engineered for the relentless — a baggy dominant silhouette in heavyweight fabric, built for those who lead in silence and let their standards speak. We don't follow comfort. We command it.",
@@ -123,7 +119,6 @@ const PRODUCTS: Product[] = [
       { src: capEmbroidery, label: "Embroidery", alt: "Macro detail of the 3D embroidered WARDI front logo" },
       { src: capClasp, label: "Clasp", alt: "Adjustable metal clasp engraved with the W emblem" },
     ],
-    board: capBoard,
     colours: ALL_BLACK, sizes: ["One size"], stage: "Prototype 01 · launch range",
     tagline: "Minimal. Tactical. Ruthless.",
     desc: "The WARDI cap represents discipline, strength and silent dominance. Premium 6-panel cotton twill, 3D embroidered tonal front logo, W emblem at the side, metal clasp at the back. Built for those who lead in silence and let their standards speak.",
@@ -414,6 +409,128 @@ function TeaserHero({ ctx }: { ctx: Ctx }) {
   );
 }
 
+
+/* ---------- dossiers — the Prototype 01 boards stay sealed. Each piece is
+   teased, not disclosed: a cropped sneak through a diagonal aperture, a
+   few permitted clues, and the specification redacted until launch.
+   Enough to understand what is coming; nothing that gives the board away. ---------- */
+type Tease = { classification: string; silhouette: string; clues: string[]; pos: string; scale: number; sneakAlt: string };
+const TEASE: Record<string, Tease> = {
+  "compression-01": {
+    classification: "Hero piece", silhouette: "Second-skin compression",
+    clues: ["The hero piece. It leads the launch.", "Tonal mark. Nothing loud.", "Not just a tee — a second skin."],
+    pos: "86% 40%", scale: 1.55,
+    sneakAlt: "A sneak of the compression tee's shoulder construction and tonal sleeve W emblem in near-darkness. The full garment and its board are withheld.",
+  },
+  "jogger-01": {
+    classification: "Launch range", silhouette: "Baggy wide leg",
+    clues: ["Heavyweight. A dominant silhouette.", "Built to move. Made to lead.", "Storage where you don't expect it."],
+    pos: "30% 22%", scale: 1.6,
+    sneakAlt: "A sneak of the baggy jogger's waistband, drawcord and partial tonal print in near-darkness. The full garment and its board are withheld.",
+  },
+  "cap-01": {
+    classification: "Launch range", silhouette: "Structured crown",
+    clues: ["Minimal. Tactical. Ruthless.", "Tonal embroidery, black on black.", "Metal hardware. One size."],
+    pos: "86% 52%", scale: 1.6,
+    sneakAlt: "A sneak of the cap's side panel and tonal W emblem in near-darkness. The full piece and its board are withheld.",
+  },
+};
+
+function Redacted({ width }: { width: string }) {
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      <span aria-hidden="true" className={`redact-bar inline-block h-[13px] ${width}`} />
+      <span className="text-[10px] font-semibold tracking-[0.24em] text-[var(--faint)]">WITHHELD</span>
+    </span>
+  );
+}
+
+function Dossier({ p, index, ctx }: { p: Product; index: number; ctx: Ctx }) {
+  const tease = TEASE[p.id]!;
+  const [glimpse, setGlimpse] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) { setSeen(true); return; }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { setSeen(true); io.disconnect(); }
+    }, { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const flip = index % 2 === 1;
+  const rows: [string, ReactNode][] = [
+    ["Colourway", "All Black"],
+    ["Silhouette", tease.silhouette],
+    ["Material", <Redacted key="m" width="w-20 sm:w-36" />],
+    ["Construction", <Redacted key="c" width="w-28 sm:w-52" />],
+    ["Full board", "Opens at launch"],
+  ];
+  return (
+    <article ref={ref} className={`dossier relative border border-[var(--border)] bg-black overflow-hidden ${seen ? "dossier-in" : ""}`} style={{ transitionDelay: `${index * 70}ms` }}>
+      <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-3 border-b border-white/10 text-[9px] sm:text-[10px] font-semibold tracking-[0.22em] sm:tracking-[0.3em] text-[var(--dim)]">
+        <span className="whitespace-nowrap">FILE {p.code}</span>
+        <span className="whitespace-nowrap hidden sm:inline">CLASSIFICATION: {tease.classification.toUpperCase()}</span>
+        <span className="whitespace-nowrap">STATUS: SEALED</span>
+      </div>
+      <div className="grid md:grid-cols-12">
+        <div className={`relative min-h-[300px] md:min-h-[460px] md:col-span-5 overflow-hidden ${flip ? "md:order-2" : ""}`}>
+          <div className="absolute inset-0 transition-[clip-path] duration-700 ease-out"
+            style={{ clipPath: glimpse ? "polygon(0 0, 100% 0, 100% 100%, 0 100%)" : flip ? "polygon(16% 0, 100% 0, 84% 100%, 0 100%)" : "polygon(0 0, 84% 0, 100% 100%, 16% 100%)" }}>
+            <img src={p.img} alt={tease.sneakAlt} loading="lazy"
+              className={`w-full h-full object-cover contrast-110 saturate-0 transition-[filter,transform] duration-700 ${glimpse ? "brightness-110" : "brightness-[0.95]"}`}
+              style={{ objectPosition: tease.pos, transform: `scale(${glimpse ? tease.scale * 0.9 : tease.scale})`, transformOrigin: tease.pos }} />
+          </div>
+          <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/55 via-transparent to-black/25" aria-hidden="true" />
+          <div className="teaser-sweep absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/10 to-transparent pointer-events-none" aria-hidden="true" />
+          <div className="teaser-grain absolute inset-0 pointer-events-none opacity-[0.08] mix-blend-overlay" aria-hidden="true" />
+          <span aria-hidden="true" className="absolute bottom-5 right-5 -rotate-6 border-2 border-[var(--silver)]/50 bg-black/40 px-3 py-1.5 text-[10px] font-bold tracking-[0.34em] text-[var(--silver)]">SEALED</span>
+          <span className="absolute top-4 left-5 text-[9px] sm:text-[10px] font-semibold tracking-[0.26em] text-[var(--dim)]">SNEAK ONLY — FULL PIECE WITHHELD</span>
+        </div>
+        <div className="md:col-span-7 p-6 sm:p-10 flex flex-col">
+          <p className="label text-[var(--faint)]">{p.category} · Prototype 01</p>
+          <h3 className="font-bold uppercase leading-[0.95] tracking-tight text-4xl sm:text-6xl mt-4">{p.name}</h3>
+          <p className="label mt-4 text-[var(--silver)]">{p.tagline}</p>
+          <ul className="mt-7 space-y-2.5 text-[15px] sm:text-base text-[var(--dim)]">
+            {tease.clues.map((c) => (
+              <li key={c} className="flex gap-3"><span aria-hidden="true" className="text-[var(--silver)] font-bold">+</span>{c}</li>
+            ))}
+          </ul>
+          <dl className="mt-8 border-t border-[var(--border)]">
+            {rows.map(([k, v]) => (
+              <div key={k} className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border)]">
+                <dt className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[var(--faint)]">{k}</dt>
+                <dd className="text-sm font-semibold tracking-wide text-right">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-auto pt-8 flex flex-wrap items-center gap-3">
+            <button
+              aria-pressed={glimpse}
+              aria-label={`Press and hold to glimpse the ${p.name}`}
+              className={`${btnGhost} touch-none select-none ${glimpse ? "border-[var(--silver)] text-white" : ""}`}
+              onPointerDown={() => setGlimpse(true)}
+              onPointerUp={() => setGlimpse(false)}
+              onPointerLeave={() => setGlimpse(false)}
+              onPointerCancel={() => setGlimpse(false)}
+              onKeyDown={(e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) setGlimpse(true); }}
+              onKeyUp={() => setGlimpse(false)}
+              onBlur={() => setGlimpse(false)}
+              onContextMenu={(e) => e.preventDefault()}
+            >
+              {glimpse ? "THAT'S ALL YOU GET" : "HOLD TO GLIMPSE"}
+            </button>
+            <button onClick={() => ctx.go({ kind: "product", id: p.id })} className="label text-[var(--dim)] py-2 px-1 hover:text-[var(--text)] inline-flex items-center gap-2">
+              Register interest <IconArrow />
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 function Home({ ctx }: { ctx: Ctx }) {
   return (
     <main>
@@ -510,30 +627,28 @@ function Home({ ctx }: { ctx: Ctx }) {
         </div>
       </section>
 
-      {/* prototype boards — full spec sheets */}
-      <section className="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24">
+      {/* dossiers — the boards stay sealed; teased, not disclosed */}
+      <section id="dossiers" className="max-w-7xl mx-auto px-5 sm:px-6 py-16 sm:py-24 scroll-mt-24">
         <div className="grid lg:grid-cols-12 gap-8 mb-12">
-          <p className="lg:col-span-2 label text-[var(--faint)]">04 / The boards</p>
+          <p className="lg:col-span-2 label text-[var(--faint)]">04 / The dossiers</p>
           <div className="lg:col-span-10">
-            <h2 className="font-bold uppercase leading-[0.95] tracking-tight text-4xl sm:text-6xl">Prototype 01,<br />on record.</h2>
+            <h2 className="font-bold uppercase leading-[0.95] tracking-tight text-4xl sm:text-6xl">Known.<br />Not shown.</h2>
             <p className="mt-6 text-lg leading-relaxed text-[var(--dim)] max-w-2xl">
-              The spec sheets behind the first three pieces — concept, features, material and fit, exactly as
-              boarded. This is where WARDI starts. It is labelled prototype because it is one.
+              Three pieces. All black. That is the briefing. The Prototype 01 boards — material, construction,
+              every specified detail — stay sealed until launch. What surfaces here is enough to know what is
+              coming. The rest is earned.
             </p>
           </div>
         </div>
-        <div className="grid md:grid-cols-3 gap-5 items-start">
-          {PRODUCTS.map((p) => (
-            <figure key={p.id} className="border border-[var(--border)] bg-[var(--surface)]">
-              <button onClick={() => ctx.go({ kind: "product", id: p.id })} aria-label={`View ${p.name} — Prototype 01 board`} className="block w-full">
-                <img src={p.board} alt={`${p.name} Prototype 01 specification board — front, side and back views with macro details, features, material and fit`} loading="lazy" className="w-full object-cover" />
-              </button>
-              <figcaption className="px-4 py-3.5 border-t border-[var(--border)] flex items-baseline justify-between gap-2">
-                <span className="text-[11px] font-semibold tracking-[0.2em] uppercase">{p.name}</span>
-                <span className="text-[10px] tracking-[0.18em] uppercase text-[var(--faint)]">{p.code} · Prototype 01</span>
-              </figcaption>
-            </figure>
-          ))}
+        <div className="space-y-5">
+          {PRODUCTS.map((p, i) => <Dossier key={p.id} p={p} index={i} ctx={ctx} />)}
+        </div>
+        <div className="mt-5 border border-[var(--border)] bg-[var(--surface)]/60 px-6 py-7 sm:px-10 flex flex-wrap items-center justify-between gap-5">
+          <div>
+            <p className="font-cond font-bold uppercase text-2xl sm:text-3xl tracking-wide">The full reveal goes to the formation first.</p>
+            <p className="text-sm text-[var(--dim)] mt-1.5">Boards, pricing and release access — announced to the list before anyone else.</p>
+          </div>
+          <button onClick={() => scrollToId("formation")} className={btnPrimary}>JOIN THE FORMATION <IconArrow /></button>
         </div>
       </section>
 
@@ -780,13 +895,25 @@ function ProductPage({ ctx, id }: { ctx: Ctx; id: string }) {
             ))}
           </div>
           <p className="mt-3 text-xs text-[var(--dim)]">Panels from the {p.name} Prototype 01 board. Final product photography replaces these before orders open.</p>
-          <figure className="mt-8 border border-[var(--border)] bg-[var(--surface)]">
-            <img src={p.board} alt={`${p.name} Prototype 01 specification board — views, macro details, features, material and fit`} loading="lazy" className="w-full object-cover" />
-            <figcaption className="px-4 py-3 border-t border-[var(--border)] flex items-baseline justify-between gap-2">
-              <span className="text-[11px] font-semibold tracking-[0.2em] uppercase">Specification board</span>
-              <span className="text-[10px] tracking-[0.18em] uppercase text-[var(--faint)]">{p.code} · Prototype 01</span>
-            </figcaption>
-          </figure>
+          <div className="mt-8 border border-[var(--border)] bg-black p-6 relative overflow-hidden">
+            <div className="teaser-grain absolute inset-0 pointer-events-none opacity-[0.08] mix-blend-overlay" aria-hidden="true" />
+            <div className="relative">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[11px] font-semibold tracking-[0.2em] uppercase">Specification board</p>
+                <span className="text-[10px] tracking-[0.18em] uppercase text-[var(--faint)]">{p.code} · Prototype 01</span>
+              </div>
+              <p className="font-bold uppercase tracking-tight text-3xl sm:text-4xl mt-4">Sealed until launch.</p>
+              <dl className="mt-5 border-t border-[var(--border)]">
+                {[["Material", "w-20 sm:w-28"], ["Construction", "w-28 sm:w-44"], ["Full board", "w-24 sm:w-36"]].map(([k, w]) => (
+                  <div key={k} className="flex items-center justify-between gap-4 py-3 border-b border-[var(--border)]">
+                    <dt className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[var(--faint)]">{k}</dt>
+                    <dd><Redacted width={w!} /></dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-4 text-sm text-[var(--dim)] leading-relaxed">The board opens with the launch reveal — formation members see it first.</p>
+            </div>
+          </div>
         </div>
         <div>
           <p className="label text-[var(--faint)]">{p.stage} · Pre-launch</p>

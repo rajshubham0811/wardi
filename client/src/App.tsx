@@ -264,8 +264,8 @@ function SpecRow({ items }: { items: [string, string][] }) {
 }
 
 /* ---------- teaser hero — the hero piece is withheld, movie-teaser style.
-   Only cropped sneaks of WD-001 surface through a diagonal aperture of
-   light: the sleeve mark, the chest print, the shoulder construction.
+   Only cropped sneaks of WD-001 surface at the right edge, fading
+   into black: the sleeve mark, the chest print, the shoulder construction.
    The full garment never appears in the hero. ---------- */
 const SNEAKS = [
   { src: teeSneakMark, label: "Sneak 01 — The mark", pos: "72% 58%", alt: "A sneak of the tonal W emblem on the sleeve, emerging from darkness. The full garment is withheld." },
@@ -291,21 +291,20 @@ function TeaserHero({ ctx }: { ctx: Ctx }) {
   const sneak = SNEAKS[frame]!;
   return (
     <section className="relative overflow-hidden bg-black border-b border-[var(--border)] flex flex-col min-h-[calc(100svh-6.5rem)]" aria-label="WARDI Prototype 01 teaser">
-      {/* the aperture — a diagonal slit of light; the product only sneaks through it */}
-      <div aria-hidden={false} className={`absolute inset-y-0 right-0 overflow-hidden transition-[width] duration-700 ease-out [clip-path:polygon(24%_0,100%_0,100%_100%,0_100%)] ${glimpse ? "w-[92%] lg:w-[68%]" : "w-[82%] lg:w-[56%]"}`}>
+      {/* hero sneak — deliberately boring rendering for real WebKit:
+          one plain img, opacity 1, no clip-path / blend / transform /
+          transition-dependent visibility. Fragment crop comes from
+          object-position; left edge fades into black via one plain
+          gradient overlay. */}
+      <div className={`absolute top-0 right-0 bottom-0 overflow-hidden ${glimpse ? "w-[88%] lg:w-[64%]" : "w-[78%] lg:w-[56%]"}`} style={{ zIndex: 0 }}>
         {SNEAKS.map((s, i) => (
-          <div key={s.label} className={`absolute inset-0 transition-opacity duration-1000 ${i === frame ? "opacity-100 teaser-zoom" : "opacity-0"}`}>
-            <img src={s.src} alt={i === frame ? s.alt : ""} aria-hidden={i !== frame} loading="eager" fetchPriority={i === 0 ? "high" : "auto"} decoding="async"
-              className={`w-full h-full object-cover transition-[filter] duration-700 ${glimpse ? "brightness-125" : "brightness-110"}`}
-              style={{ objectPosition: s.pos }} />
-          </div>
+          <img key={s.label} src={s.src} alt={i === frame ? s.alt : ""} aria-hidden={i !== frame} loading="eager" fetchPriority={i === 0 ? "high" : "auto"} decoding="async"
+            className={`absolute inset-0 w-full h-full object-cover ${i === frame ? "opacity-100" : "opacity-0"}`}
+            style={{ objectPosition: s.pos, zIndex: 0 }} />
         ))}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25" aria-hidden="true" />
-        <div className="absolute inset-y-0 left-[6%] w-8 bg-white/5 blur-2xl rotate-6" aria-hidden="true" />
-        <div className="teaser-sweep absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/15 to-transparent" aria-hidden="true" />
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true"
+          style={{ zIndex: 1, background: glimpse ? "linear-gradient(90deg, #000000 0%, rgba(0,0,0,0.45) 18%, rgba(0,0,0,0.18) 55%, rgba(0,0,0,0.10) 100%)" : "linear-gradient(90deg, #000000 0%, rgba(0,0,0,0.65) 18%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0.25) 100%)" }} />
       </div>
-      <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(90deg,#000_0%,rgba(0,0,0,0.35)_18%,rgba(0,0,0,0.02)_42%,transparent_62%)] lg:bg-[linear-gradient(90deg,#000_0%,rgba(0,0,0,0.55)_30%,rgba(0,0,0,0.05)_58%,transparent_78%)]" aria-hidden="true" />
-      <div className="teaser-grain absolute inset-0 pointer-events-none opacity-[0.08] mix-blend-overlay" aria-hidden="true" />
 
       {/* letterbox strip */}
       <div className="relative z-10 border-b border-white/10">
@@ -316,15 +315,15 @@ function TeaserHero({ ctx }: { ctx: Ctx }) {
       </div>
 
       <div className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-5 sm:px-6 py-14 sm:py-20 flex flex-col justify-center">
-        <p className="rise label text-[var(--silver)]">Prototype 01 · Pre-launch · Not yet revealed</p>
-        <h1 className="rise font-bold uppercase leading-[0.92] tracking-tight text-[15vw] sm:text-7xl lg:text-8xl mt-6" style={{ animationDelay: "100ms" }}>
+        <p className="label text-[var(--silver)]">Prototype 01 · Pre-launch · Not yet revealed</p>
+        <h1 className="font-bold uppercase leading-[0.92] tracking-tight text-[15vw] sm:text-7xl lg:text-8xl mt-6">
           Something<br />is coming.
         </h1>
-        <p className="rise mt-6 text-base sm:text-lg text-[var(--dim)] max-w-md leading-relaxed" style={{ animationDelay: "180ms" }}>
+        <p className="mt-6 text-base sm:text-lg text-[var(--dim)] max-w-md leading-relaxed">
           A mark. A seam. A silhouette. That's all you get — for now.
           Discipline. Dominance. Purpose.
         </p>
-        <div className="rise mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: "260ms" }}>
+        <div className="mt-9 flex flex-wrap items-center gap-3">
           <button onClick={() => scrollToId("formation")} className={btnPrimary}>JOIN THE FORMATION <IconArrow /></button>
           <button
             aria-pressed={glimpse}
@@ -342,17 +341,17 @@ function TeaserHero({ ctx }: { ctx: Ctx }) {
             {glimpse ? "THAT'S ALL YOU GET" : "HOLD TO GLIMPSE"}
           </button>
         </div>
-        <button onClick={() => ctx.go({ kind: "shop" })} className="rise mt-5 self-start label text-[var(--dim)] py-2 hover:text-[var(--text)] inline-flex items-center gap-2" style={{ animationDelay: "320ms" }}>
+        <button onClick={() => ctx.go({ kind: "shop" })} className="mt-5 self-start label text-[var(--dim)] py-2 hover:text-[var(--text)] inline-flex items-center gap-2">
           Explore Prototype 01 <IconArrow />
         </button>
       </div>
 
       {/* teaser frame strip */}
-      <div className="relative z-10 border-t border-white/10 bg-black/40 backdrop-blur-sm">
+      <div className="relative z-10 border-t border-white/10 bg-black/40">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 py-2 flex items-center justify-between gap-4">
           <button onClick={() => scrollToId("idea")} className="label text-[var(--dim)] py-2 hover:text-[var(--text)] whitespace-nowrap">Scroll ↓</button>
           <div className="flex items-center gap-4 min-w-0">
-            <span key={frame} className="rise text-[9px] sm:text-[10px] font-semibold tracking-[0.18em] sm:tracking-[0.26em] uppercase text-[var(--silver)] whitespace-nowrap">{sneak.label}</span>
+            <span key={frame} className="text-[9px] sm:text-[10px] font-semibold tracking-[0.18em] sm:tracking-[0.26em] uppercase text-[var(--silver)] whitespace-nowrap">{sneak.label}</span>
             <div className="flex items-center" role="group" aria-label="Teaser frames">
               {SNEAKS.map((s, i) => (
                 <button key={s.label} aria-label={`Show ${s.label.toLowerCase()}`} aria-pressed={i === frame} onClick={() => pickFrame(i)} className="px-1.5 py-3">

@@ -22,11 +22,12 @@ import capEmbroidery from "./assets/cap-embroidery.webp";
 import capClasp from "./assets/cap-clasp.webp";
 import wardiLogo from "./assets/wardi-logo.png";
 
-import { PRODUCTS, CATEGORIES, FUTURE, type Product } from "./catalog";
+import { PRODUCTS, ALL_PRODUCTS, STANDARD, CATEGORIES, FUTURE, type Product } from "./catalog";
+import { Standard001 } from "./standard001";
 
 type BagItem = { productId: string; size: string; colour: string; qty: number };
 type View = { kind: "home" } | { kind: "shop"; category?: string } | { kind: "product"; id: string }
-  | { kind: "philosophy" } | { kind: "checkout" } | { kind: "account" } | { kind: "info"; page: string }
+  | { kind: "standard" } | { kind: "philosophy" } | { kind: "checkout" } | { kind: "account" } | { kind: "info"; page: string }
   | { kind: "notfound"; path: string };
 
 /* Hash routing so every view is deep-linkable and survives refresh on both
@@ -42,6 +43,7 @@ function parseRoute(raw: string): View {
     return { kind: "shop", category: c && CATEGORIES.includes(c) ? c : "All" };
   }
   if (parts[0] === "product" && parts.length === 2 && PRODUCTS.some((x) => x.id === parts[1])) return { kind: "product", id: parts[1]! };
+  if (parts[0] === "standard-001" && parts.length === 1) return { kind: "standard" };
   if (parts[0] === "philosophy" && parts.length === 1) return { kind: "philosophy" };
   if (parts[0] === "checkout" && parts.length === 1) return { kind: "checkout" };
   if (parts[0] === "account" && parts.length === 1) return { kind: "account" };
@@ -53,6 +55,7 @@ function routeFor(v: View): string {
     case "home": return "#/";
     case "shop": return v.category && v.category !== "All" ? `#/shop?category=${encodeURIComponent(v.category)}` : "#/shop";
     case "product": return `#/product/${v.id}`;
+    case "standard": return "#/standard-001";
     case "philosophy": return "#/philosophy";
     case "checkout": return "#/checkout";
     case "account": return "#/account";
@@ -99,12 +102,12 @@ export function App() {
   const [view, setView] = useState<View>(initialView);
   const [bag, setBag] = useState<BagItem[]>(() =>
     load<BagItem[]>("wardi-bag", []).filter((i) => {
-      const p = PRODUCTS.find((x) => x.id === i.productId);
+      const p = ALL_PRODUCTS.find((x) => x.id === i.productId);
       return !!p && p.sizes.includes(i.size) && p.colours.some((c) => c.name === i.colour)
         && Number.isFinite(i.qty) && i.qty >= 1 && i.qty <= 99;
     }).map((i) => ({ ...i, qty: Math.floor(i.qty) })));
   const [wishlist, setWishlist] = useState<string[]>(() =>
-    load<string[]>("wardi-wishlist", []).filter((id) => PRODUCTS.some((p) => p.id === id)));
+    load<string[]>("wardi-wishlist", []).filter((id) => ALL_PRODUCTS.some((p) => p.id === id)));
   const [bagOpen, setBagOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -131,9 +134,12 @@ export function App() {
     const titles: Record<View["kind"], string> = {
       home: "WARDI — Earned, Not Given | Premium Performance-Lifestyle Apparel",
       shop: "Shop Prototype 01 — WARDI", product: "Prototype 01 — WARDI",
-      philosophy: "Our Philosophy — WARDI", checkout: "Launch Registration — WARDI",
+      standard: "WARDI THE STANDARD 001 | Exclusive Performance Compression Tee", philosophy: "Our Philosophy — WARDI", checkout: "Launch Registration — WARDI",
       account: "Your Standard — WARDI", info: "WARDI", notfound: "Not Found — WARDI",
     };
+    document.querySelector('meta[name="description"]')?.setAttribute("content", view.kind === "standard"
+      ? "Discover THE STANDARD 001 by WARDI. A premium performance compression tee combining anatomical construction, technical precision and contemporary athletic design."
+      : "WARDI — premium performance-lifestyle apparel. Earned, not given. Prototype 01 pre-launch: compression tee, baggy jogger, cap.");
     document.title = view.kind === "product"
       ? `${PRODUCTS.find((x) => x.id === view.id)?.name ?? "Prototype 01"} — WARDI`
       : titles[view.kind];
@@ -174,6 +180,7 @@ export function App() {
             <button onClick={() => go({ kind: "shop" })} className="hover:text-[var(--text)] py-2">SHOP</button>
             <button onClick={() => go({ kind: "shop", category: "Compression Wear" })} className="hover:text-[var(--text)] py-2">MEN</button>
             <button onClick={() => go({ kind: "shop", category: "Accessories" })} className="hover:text-[var(--text)] py-2">ACCESSORIES</button>
+            <button onClick={() => go({ kind: "standard" })} className="hover:text-[var(--text)] py-2">THE STANDARD 001</button>
             <button onClick={() => go({ kind: "philosophy" })} className="hover:text-[var(--text)] py-2">OUR PHILOSOPHY</button>
           </nav>
           <div className="ml-auto flex items-center gap-1">
@@ -190,6 +197,7 @@ export function App() {
       {view.kind === "home" && <Home ctx={ctx} />}
       {view.kind === "shop" && <Shop ctx={ctx} initialCategory={view.category ?? "All"} key={view.category ?? "All"} />}
       {view.kind === "product" && <ProductPage ctx={ctx} id={view.id} key={view.id} />}
+      {view.kind === "standard" && <Standard001 addToBag={(size) => addToBag(STANDARD, size, "Obsidian Black")} register={(size) => { addToBag(STANDARD, size, "Obsidian Black", false); go({ kind: "checkout" }); }} wished={wishlist.includes(STANDARD.id)} toggleWish={() => toggleWish(STANDARD.id)} toast={setToast} />}
       {view.kind === "philosophy" && <Philosophy ctx={ctx} />}
       {view.kind === "checkout" && <Checkout bag={bag} go={go} clearBag={() => setBag([])} />}
       {view.kind === "account" && <Account ctx={ctx} />}
@@ -201,7 +209,7 @@ export function App() {
       {menuOpen && (
         <Overlay label="Menu" close={() => setMenuOpen(false)}>
           <nav className="flex flex-col" aria-label="Mobile">
-            {[["SHOP", { kind: "shop" }], ["MEN", { kind: "shop", category: "Compression Wear" }], ["ACCESSORIES", { kind: "shop", category: "Accessories" }], ["OUR PHILOSOPHY", { kind: "philosophy" }], ["ACCOUNT", { kind: "account" }]].map(([label, v]) => (
+            {[["SHOP", { kind: "shop" }], ["MEN", { kind: "shop", category: "Compression Wear" }], ["ACCESSORIES", { kind: "shop", category: "Accessories" }], ["THE STANDARD 001", { kind: "standard" }], ["OUR PHILOSOPHY", { kind: "philosophy" }], ["ACCOUNT", { kind: "account" }]].map(([label, v]) => (
               <button key={label as string} onClick={() => go(v as View)} className="text-left font-cond font-semibold uppercase text-3xl tracking-wide py-4 border-b border-[var(--border)]">{label as string}</button>
             ))}
             <div className="mt-10"><Logo className="w-44 h-auto" alt="WARDI® — Earned, not given." /><p className="label mt-4 text-[var(--dim)]">Be ruthless. Be WARDI.</p></div>
@@ -478,7 +486,7 @@ function Dossier({ p, index, ctx }: { p: Product; index: number; ctx: Ctx }) {
             >
               {glimpse ? "THAT'S ALL YOU GET" : "HOLD TO GLIMPSE"}
             </button>
-            <button onClick={() => ctx.go({ kind: "product", id: p.id })} className="label text-[var(--dim)] py-2 px-1 hover:text-[var(--text)] inline-flex items-center gap-2">
+            <button onClick={() => ctx.go(p.id === "standard-001" ? { kind: "standard" } : { kind: "product", id: p.id })} className="label text-[var(--dim)] py-2 px-1 hover:text-[var(--text)] inline-flex items-center gap-2">
               Register interest <IconArrow />
             </button>
           </div>
@@ -560,7 +568,7 @@ function Home({ ctx }: { ctx: Ctx }) {
         <ul className="mt-12 divide-y divide-[var(--border)] border-y border-[var(--border)]">
           {PRODUCTS.map((p) => (
             <li key={p.id}>
-              <button onClick={() => ctx.go({ kind: "product", id: p.id })} className="w-full py-5 grid grid-cols-[auto_1fr_auto] sm:grid-cols-[90px_1fr_1fr_auto] items-center gap-4 text-left group">
+              <button onClick={() => ctx.go(p.id === "standard-001" ? { kind: "standard" } : { kind: "product", id: p.id })} className="w-full py-5 grid grid-cols-[auto_1fr_auto] sm:grid-cols-[90px_1fr_1fr_auto] items-center gap-4 text-left group">
                 <span className="label text-[var(--faint)]">{p.code}</span>
                 <span className="font-cond font-bold uppercase text-2xl tracking-wide group-hover:text-[var(--silver)]">{p.name}</span>
                 <span className="hidden sm:block text-sm text-[var(--dim)]">{p.tagline}</span>
@@ -606,6 +614,19 @@ function Home({ ctx }: { ctx: Ctx }) {
             <p className="text-sm text-[var(--dim)] mt-1.5">Boards, pricing and release access — announced to the list before anyone else.</p>
           </div>
           <button onClick={() => scrollToId("formation")} className={btnPrimary}>JOIN THE FORMATION <IconArrow /></button>
+        </div>
+      </section>
+
+      {/* THE STANDARD 001 — exclusive drop */}
+      <section className="relative border-t border-[var(--border)] overflow-hidden bg-[#151719]">
+        <img src={STANDARD.img} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[72%_15%] opacity-55" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/55 to-black/15" aria-hidden="true" />
+        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 py-24 sm:py-32">
+          <p className="label text-[#A49B89]">Exclusive Performance Release 001</p>
+          <h2 className="font-bold uppercase leading-[0.92] tracking-tight text-[13vw] sm:text-7xl lg:text-8xl mt-5">The Standard 001</h2>
+          <p className="label mt-6 text-[var(--silver)]">Obsidian · One standard. No compromises.</p>
+          <button onClick={() => ctx.go({ kind: "standard" })} className={`${btnPrimary} mt-9`}>EXPLORE THE DROP <IconArrow /></button>
+          <p className="mt-6 text-[11px] tracking-[0.2em] uppercase text-[#A49B89]">Concept imagery — final product photography to come</p>
         </div>
       </section>
 
@@ -684,7 +705,7 @@ function ProductCard({ p, ctx, offset }: { p: Product; ctx: Ctx; offset?: boolea
     <article className={offset ? "lg:mt-14" : ""}>
       <div className="relative group bg-[var(--surface)] border border-[var(--border)]"
         onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
-        <button onClick={() => ctx.go({ kind: "product", id: p.id })} aria-label={`View ${p.name} — Prototype 01`} className="block w-full relative">
+        <button onClick={() => ctx.go(p.id === "standard-001" ? { kind: "standard" } : { kind: "product", id: p.id })} aria-label={`View ${p.name} — Prototype 01`} className="block w-full relative">
           <img src={p.img} alt={p.alt} loading="lazy" className={`w-full aspect-[3/4] object-cover transition-opacity duration-500 ${hover ? "opacity-0" : "opacity-100"}`} />
           <img src={alt.src} alt="" aria-hidden="true" loading="lazy" className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${hover ? "opacity-100" : "opacity-0"}`} />
         </button>
@@ -695,7 +716,7 @@ function ProductCard({ p, ctx, offset }: { p: Product; ctx: Ctx; offset?: boolea
       <div className="pt-4 flex items-start justify-between gap-3">
         <div>
           <p className="text-[10px] font-semibold tracking-[0.26em] text-[var(--faint)] uppercase">{p.category} · All Black</p>
-          <button onClick={() => ctx.go({ kind: "product", id: p.id })} className="font-cond font-bold uppercase text-2xl leading-tight text-left py-0.5 tracking-wide">{p.name}</button>
+          <button onClick={() => ctx.go(p.id === "standard-001" ? { kind: "standard" } : { kind: "product", id: p.id })} className="font-cond font-bold uppercase text-2xl leading-tight text-left py-0.5 tracking-wide">{p.name}</button>
           <p className="text-sm text-[var(--dim)]">{p.tagline}</p>
         </div>
         <p className="text-right shrink-0"><span className="font-semibold">₹ —</span><span className="block text-xs text-[var(--dim)]">price at launch</span></p>
@@ -748,7 +769,7 @@ function QuickView({ p, ctx, close }: { p: Product; ctx: Ctx; close: () => void 
             <div className="mt-6"><SizeColourPicker p={p} size={size} setSize={(s) => { setSize(s); setErr(""); }} colour={colour} setColour={setColour} highlightSize={!!err} /></div>
             {err && <p role="alert" className="mt-4 text-sm font-medium text-red-300">{err}</p>}
             <button className="mt-6 w-full bg-[var(--bone)] text-[var(--ink)] font-semibold tracking-[0.18em] text-[13px] py-4" onClick={() => { if (!size) { setErr("Select a size first."); ctx.setToast("Select a size first."); return; } ctx.addToBag(p, size, colour); }}>ADD TO BAG</button>
-            <button className="mt-2 w-full border border-[var(--border)] font-semibold tracking-[0.18em] text-[13px] py-4 hover:border-[var(--silver)]" onClick={() => { close(); ctx.go({ kind: "product", id: p.id }); }}>FULL DETAILS</button>
+            <button className="mt-2 w-full border border-[var(--border)] font-semibold tracking-[0.18em] text-[13px] py-4 hover:border-[var(--silver)]" onClick={() => { close(); ctx.go(p.id === "standard-001" ? { kind: "standard" } : { kind: "product", id: p.id }); }}>FULL DETAILS</button>
           </div>
         </div>
       </div>
@@ -781,6 +802,12 @@ function Shop({ ctx, initialCategory }: { ctx: Ctx; initialCategory: string }) {
       <p className="label text-[var(--faint)]">WARDI / Shop / Prototype 01</p>
       <h1 className="font-bold uppercase tracking-tight leading-none text-5xl sm:text-7xl mt-3">{category === "All" ? "The collection" : category}</h1>
       <p className="mt-4 text-[var(--dim)] max-w-xl leading-relaxed">{results.length === 0 ? "No pieces here yet — Prototype 01 launches first." : `${results.length} ${results.length === 1 ? "piece" : "pieces"}. All black. Pre-launch — INR pricing announces at launch. Build your bag now, register interest, pay nothing yet.`}</p>
+
+      <button onClick={() => ctx.go({ kind: "standard" })} className="mt-8 w-full text-left border border-[#393B3D] bg-[#151719] px-5 py-5 flex flex-wrap items-center justify-between gap-3 hover:border-[#A49B89]">
+        <span><span className="label text-[#A49B89] block">Exclusive Performance Release 001</span>
+        <span className="font-cond font-bold uppercase text-2xl sm:text-3xl tracking-wide block mt-1.5">The Standard 001 — Obsidian</span></span>
+        <span className="label inline-flex items-center gap-2">Explore the drop <IconArrow /></span>
+      </button>
 
       <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Category filters">
         {CATEGORIES.map((c) => (
@@ -961,7 +988,7 @@ function BagDrawer({ bag, setBag, close, go }: { bag: BagItem[]; setBag: (b: Bag
               <button onClick={() => go({ kind: "shop" })} className={`${btnPrimary} mt-7`}>EXPLORE COLLECTION</button>
             </div>
           ) : bag.map((item, i) => {
-            const p = PRODUCTS.find((x) => x.id === item.productId);
+            const p = ALL_PRODUCTS.find((x) => x.id === item.productId);
             if (!p) return null;
             return (
               <div key={`${item.productId}-${item.size}-${item.colour}`} className="flex gap-4 py-4 border-b border-[var(--border)]">
@@ -997,14 +1024,14 @@ function BagDrawer({ bag, setBag, close, go }: { bag: BagItem[]; setBag: (b: Bag
 
 function SearchOverlay({ ctx, close }: { ctx: Ctx; close: () => void }) {
   const [q, setQ] = useState("");
-  const results = PRODUCTS.filter((p) => `${p.name} ${p.category} ${p.code}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const results = ALL_PRODUCTS.filter((p) => `${p.name} ${p.category} ${p.code}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <Overlay label="Search" close={close}>
       <label htmlFor="global-search" className="label text-[var(--dim)]">Search WARDI</label>
       <input id="global-search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Compression, jogger, cap…" className="mt-3 w-full bg-[var(--surface)] border border-[var(--border)] px-4 py-4 text-lg outline-none placeholder:text-[var(--faint)] focus:border-[var(--silver)]" />
       <div className="mt-4 divide-y divide-[var(--border)]">
         {results.map((p) => (
-          <button key={p.id} onClick={() => ctx.go({ kind: "product", id: p.id })} className="w-full flex items-center gap-4 py-4 text-left">
+          <button key={p.id} onClick={() => ctx.go(p.id === "standard-001" ? { kind: "standard" } : { kind: "product", id: p.id })} className="w-full flex items-center gap-4 py-4 text-left">
             <img src={p.img} alt="" className="w-14 h-[72px] object-cover border border-[var(--border)]" />
             <span className="flex-1">
               <span className="font-cond font-bold uppercase text-2xl block leading-tight tracking-wide">{p.name}</span>
@@ -1026,7 +1053,7 @@ function Checkout({ bag, go, clearBag }: { bag: BagItem[]; go: (v: View) => void
   const [discountMsg, setDiscountMsg] = useState("");
   const [done, setDone] = useState<{ reference: string; message: string } | null>(null);
   const itemsText = bag.map((i) => {
-    const p = PRODUCTS.find((x) => x.id === i.productId);
+    const p = ALL_PRODUCTS.find((x) => x.id === i.productId);
     return `${p?.name ?? i.productId} (${i.colour}, ${i.size}) × ${i.qty}`;
   }).join("; ");
   const submitM = useMutation({
@@ -1100,7 +1127,7 @@ function Checkout({ bag, go, clearBag }: { bag: BagItem[]; go: (v: View) => void
         <div className="bg-[var(--surface)] border border-[var(--border)] p-6">
           <h2 className="font-bold uppercase tracking-tight text-2xl">Order summary</h2>
           <div className="mt-4 divide-y divide-[var(--border)]">
-            {bag.map((i) => { const p = PRODUCTS.find((x) => x.id === i.productId); return p ? (
+            {bag.map((i) => { const p = ALL_PRODUCTS.find((x) => x.id === i.productId); return p ? (
               <div key={`${i.productId}-${i.size}-${i.colour}`} className="flex gap-3 py-3">
                 <img src={p.img} alt="" className="w-12 h-14 object-cover border border-[var(--border)]" />
                 <div className="flex-1 text-sm"><p className="font-semibold">{p.name}</p><p className="text-[var(--dim)]">{i.colour} · {i.size} · × {i.qty}</p></div>
@@ -1179,7 +1206,7 @@ function Philosophy({ ctx }: { ctx: Ctx }) {
 }
 
 function Account({ ctx }: { ctx: Ctx }) {
-  const wished = PRODUCTS.filter((p) => ctx.wishlist.includes(p.id));
+  const wished = ALL_PRODUCTS.filter((p) => ctx.wishlist.includes(p.id));
   const reg = load<{ reference: string; items: string; city: string; pinCode: string; at: string } | null>("wardi-registration", null);
   return (
     <main className="max-w-7xl mx-auto px-5 sm:px-6 py-10 sm:py-14">

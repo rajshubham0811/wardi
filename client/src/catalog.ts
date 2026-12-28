@@ -131,3 +131,39 @@ export const FUTURE = [
   { name: "WARDI Trials / Forge", note: "Community experiences — long-term vision" },
 ];
 
+
+/* ---------- THE STANDARD 001 — exclusive performance release.
+   Concept imagery only; price/date/availability are placeholders until
+   confirmed. Fabric figures are development targets, not confirmed specs. */
+import stdFront from "./assets/std001-front.webp";
+import stdBack from "./assets/std001-back.webp";
+import stdInsignia from "./assets/std001-insignia.webp";
+import stdSpine from "./assets/std001-spine.webp";
+import stdSleeve from "./assets/std001-sleeve.webp";
+export const STANDARD: Product = {
+  id: "standard-001", code: "001", name: "THE STANDARD 001 — OBSIDIAN", category: "Performance Compression",
+  img: stdFront,
+  alt: "Concept render of THE STANDARD 001 obsidian full-sleeve performance compression tee, front view with anatomical panels and gunmetal W insignia on the shoulder",
+  gallery: [
+    { src: stdFront, label: "Front", alt: "Concept render, front view: obsidian full-sleeve compression tee with anatomical chest panels and raised gunmetal W insignia on the upper shoulder" },
+    { src: stdBack, label: "Back", alt: "Concept render, back view: spine-inspired central construction, symmetrical upper-back panels and subtle WARDI branding beneath the rear neckline" },
+    { src: stdInsignia, label: "Insignia", alt: "Concept close-up of the raised gunmetal-grey W insignia on the upper shoulder and trap area" },
+    { src: stdSpine, label: "Spine", alt: "Concept close-up of the spine-inspired central back construction and symmetrical panel geometry" },
+    { src: stdSleeve, label: "Sleeve", alt: "Concept close-up of the anatomical sleeve panels, articulated elbow, tapered forearm and stretch cuff" },
+  ],
+  colours: [{ name: "Obsidian Black", hex: "#151719" }],
+  sizes: ["XS", "S", "M", "L", "XL", "XXL"],
+  stage: "Exclusive Performance Release 001",
+  tagline: "One standard. No compromises.",
+  desc: "THE STANDARD 001 is the first expression of WARDI's performance design philosophy. Built around anatomical construction, technical precision and disciplined detailing, it brings together the functionality of performance apparel and the identity of contemporary tactical design.",
+  details: [
+    "Anatomical chest, torso and shoulder panel construction",
+    "Raised gunmetal-grey W insignia on the upper shoulder/trap",
+    "Spine-inspired central back construction",
+    "Articulated elbow, tapered forearm, stretch cuffs",
+    "Structured crew neckline, athletic second-skin fit",
+  ],
+  material: "Development target: nylon/elastane performance knit (75–80% nylon, 20–25% elastane), 200–230 GSM sampling target. Targets, not confirmed production specifications.",
+  fit: "Athletic compression, second-skin fit. Sizes XS–XXL subject to confirmed production availability. Final measurements publish with production samples — no numbers are printed before they are measured.",
+};
+export const ALL_PRODUCTS: Product[] = [...PRODUCTS, STANDARD];

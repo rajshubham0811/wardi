@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { STANDARD } from "./catalog";
 
 /* THE STANDARD 001 — exclusive performance release landing page.
@@ -29,6 +29,18 @@ export function Standard001({ addToBag, register, wished, toggleWish, toast }: P
   const [size, setSize] = useState("");
   const [err, setErr] = useState("");
   const [guide, setGuide] = useState(false);
+  const [showSticky, setShowSticky] = useState(false);
+  const heroRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const onScroll = () => {
+      const h = heroRef.current;
+      setShowSticky(!!h && window.scrollY > h.offsetTop + h.offsetHeight - 160);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, []);
   const v = g[idx] ?? g[0]!;
   const needSize = () => {
     if (!size) { setErr("Select a size first."); toast("Select a size first."); scrollId("std-size"); return true; }
@@ -36,12 +48,15 @@ export function Standard001({ addToBag, register, wished, toggleWish, toast }: P
   };
 
   return (
-    <main className="bg-[#151719] text-[#EAE8E2] overflow-x-clip pb-24 lg:pb-0">
+    <main className="bg-[#151719] text-[#EAE8E2] overflow-x-clip pb-[calc(7.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       {/* 01 — hero reveal */}
-      <section className="relative min-h-[92svh] flex flex-col justify-end overflow-hidden">
-        <img src={g[0]!.src} alt={g[0]!.alt} fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-[50%_18%] opacity-90" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#151719] via-[#151719]/35 to-black/30" aria-hidden="true" />
-        <div className="relative max-w-7xl mx-auto w-full px-5 sm:px-6 pt-40 pb-14">
+      <section ref={heroRef} className="relative overflow-hidden bg-[#151719]">
+        <div className="relative z-0 lg:absolute lg:inset-0">
+          <img src={g[0]!.src} alt={g[0]!.alt} fetchPriority="high" className="block w-full h-[62svh] min-h-[460px] lg:h-full object-cover object-[50%_8%] lg:object-[68%_12%] opacity-100" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#151719] to-transparent lg:inset-0 lg:h-auto lg:bg-gradient-to-r lg:from-[#151719]/85 lg:via-[#151719]/25 lg:to-transparent" aria-hidden="true" />
+          <span className="absolute top-4 right-4 z-10 bg-black/70 border border-white/15 text-[10px] font-semibold tracking-[0.2em] px-2.5 py-1.5">CONCEPT RENDER</span>
+        </div>
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-5 sm:px-6 -mt-16 lg:mt-0 lg:min-h-[92svh] lg:flex lg:flex-col lg:justify-end pb-14 lg:pt-40">
           <p className="label text-[#A49B89]">WARDI · Exclusive Performance Release 001</p>
           <h1 className="font-bold uppercase leading-[0.9] tracking-tight text-[15vw] sm:text-8xl lg:text-9xl mt-5">The<br />Standard 001</h1>
           <p className="label mt-6 text-[#EAE8E2]">Obsidian — full-sleeve performance compression</p>
@@ -80,13 +95,16 @@ export function Standard001({ addToBag, register, wished, toggleWish, toast }: P
               <span className="absolute top-3 left-3 bg-black/70 border border-white/15 text-[10px] font-semibold tracking-[0.2em] px-2.5 py-1.5">001 · OBSIDIAN</span>
               <span className="absolute bottom-3 right-3 bg-black/70 border border-white/15 text-[10px] font-semibold tracking-[0.2em] px-2.5 py-1.5">{v.label.toUpperCase()} — TAP TO ZOOM</span>
             </div>
-            <div className="mt-3 flex gap-2 overflow-x-auto pb-1 max-w-full" role="group" aria-label="THE STANDARD 001 views">
+            <div className="relative mt-3 max-w-full">
+            <div className="flex gap-2 overflow-x-auto pb-1 pr-16" role="group" aria-label="THE STANDARD 001 views — swipe for more">
               {g.map((x, i) => (
                 <button key={x.label} aria-pressed={idx === i} aria-label={`${x.label} view`} onClick={() => setIdx(i)} className={`shrink-0 w-24 border ${idx === i ? "border-[#A49B89]" : "border-[#393B3D]"}`}>
                   <img src={x.src} alt="" className="w-full aspect-[4/3] object-cover" />
                   <span className="block text-[9px] font-semibold tracking-[0.12em] uppercase py-1.5 px-1">{x.label}</span>
                 </button>
               ))}
+            </div>
+            <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#202224] via-[#202224]/80 to-transparent flex items-center justify-end pr-1" aria-hidden="true"><span className="text-[9px] font-semibold tracking-[0.18em] text-[#A49B89]">SWIPE →</span></div>
             </div>
             <div className="mt-4 flex gap-2" role="group" aria-label="Front or back">
               <button aria-pressed={idx === 0} onClick={() => setIdx(0)} className={`flex-1 py-3.5 text-[12px] font-semibold tracking-[0.22em] border ${idx === 0 ? "bg-[#EAE8E2] text-[#151719] border-[#EAE8E2]" : "border-[#393B3D]"}`}>FRONT</button>
@@ -101,7 +119,7 @@ export function Standard001({ addToBag, register, wished, toggleWish, toast }: P
             <h2 className="font-bold uppercase leading-[0.95] tracking-tight text-4xl sm:text-6xl mt-4">The Standard 001 — Obsidian</h2>
             <p className="mt-5 text-xl"><span className="font-bold">₹ —</span> <span className="text-sm text-[#9d9a92]">Price to be confirmed · nothing is charged today</span></p>
             <dl className="mt-8 border border-[#393B3D] divide-y divide-[#393B3D]">
-              {[["Product", "THE STANDARD 001 — OBSIDIAN"], ["Brand", "WARDI"], ["Category", "Performance Compression"], ["Fit", "Athletic Compression"], ["Sleeve", "Full Sleeve"], ["Neck", "Crew Neck"], ["Colour", "Obsidian Black"], ["Sizes", "XS / S / M / L / XL / XXL (subject to confirmed production availability)"], ["Price", "[INSERT CONFIRMED PRICE]"], ["Availability", "[INSERT ACTUAL INVENTORY STATUS]"], ["Release date", "[INSERT CONFIRMED DATE]"]].map(([k, val]) => (
+              {[["Product", "THE STANDARD 001 — OBSIDIAN"], ["Brand", "WARDI"], ["Category", "Performance Compression"], ["Fit", "Athletic Compression"], ["Sleeve", "Full Sleeve"], ["Neck", "Crew Neck"], ["Colour", "Obsidian Black"], ["Sizes", "XS / S / M / L / XL / XXL (subject to confirmed production availability)"], ["Price", "Price — to be confirmed"], ["Availability", "Availability — to be confirmed"], ["Release date", "Release date — to be confirmed"]].map(([k, val]) => (
                 <div key={k} className="grid grid-cols-[130px_1fr] gap-4 px-4 py-3">
                   <dt className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[#A49B89] pt-0.5">{k}</dt>
                   <dd className="text-sm font-medium break-words">{val}</dd>
@@ -200,7 +218,7 @@ export function Standard001({ addToBag, register, wished, toggleWish, toast }: P
           <h2 className="font-bold uppercase leading-[0.95] tracking-tight text-4xl sm:text-6xl">Not made to follow.<br />Built to set the standard.</h2>
           <p className="mt-6 text-lg leading-relaxed text-[#c9c6bd] max-w-2xl">THE STANDARD 001 is the first physical expression of WARDI's identity — one piece, held to one standard, released as Exclusive Performance Release 001. Not just a compression tee: the beginning of something bigger.</p>
           <div className="mt-12 grid sm:grid-cols-3 gap-px bg-[#393B3D] border border-[#393B3D]">
-            {[["Release", "Exclusive Performance Release 001"], ["Numbering", "[NUMBERING — TO BE CONFIRMED]"], ["Packaging", "[PREMIUM PACKAGING — TO BE REVEALED]"]].map(([k, val]) => (
+            {[["Release", "Exclusive Performance Release 001"], ["Numbering", "Numbering — to be confirmed"], ["Packaging", "Packaging — to be revealed"]].map(([k, val]) => (
               <div key={k} className="bg-[#151719] p-6">
                 <p className="label text-[#A49B89]">{k}</p>
                 <p className="font-cond font-bold uppercase text-xl tracking-wide mt-3">{val}</p>
@@ -212,10 +230,13 @@ export function Standard001({ addToBag, register, wished, toggleWish, toast }: P
       </section>
 
       {/* 08 — final statement */}
-      <section className="relative border-t border-[#393B3D] overflow-hidden">
-        <img src={g[1]!.src} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[50%_20%] opacity-40" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#151719] via-black/50 to-black/40" aria-hidden="true" />
-        <div className="relative max-w-7xl mx-auto px-5 sm:px-6 py-28 sm:py-40 text-center">
+      <section className="relative border-t border-[#393B3D] overflow-hidden bg-[#151719]">
+        <div className="relative z-0 lg:absolute lg:inset-0">
+          <img src={g[1]!.src} alt={g[1]!.alt} loading="lazy" className="block w-full h-[54svh] min-h-[420px] lg:h-full object-cover object-[50%_10%] lg:object-[50%_18%] opacity-100" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#151719] to-transparent lg:inset-0 lg:h-auto lg:bg-gradient-to-t lg:from-[#151719]/90 lg:via-black/25 lg:to-black/20" aria-hidden="true" />
+          <span className="absolute top-4 right-4 z-10 bg-black/70 border border-white/15 text-[10px] font-semibold tracking-[0.2em] px-2.5 py-1.5">CONCEPT RENDER</span>
+        </div>
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 -mt-14 lg:mt-0 pt-0 pb-24 lg:py-40 text-center">
           <p className="label text-[#A49B89]">WARDI · The Standard 001</p>
           <h2 className="font-bold uppercase leading-[0.92] tracking-tight text-[13vw] sm:text-8xl mt-6">Earned,<br />not given.</h2>
           <p className="mt-6 text-lg text-[#c9c6bd]">The standard is not something you claim. It's something you earn.</p>
@@ -225,12 +246,12 @@ export function Standard001({ addToBag, register, wished, toggleWish, toast }: P
       </section>
 
       {/* sticky mobile CTA */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 w-full bg-[#151719] border-t border-[#393B3D] px-4 pt-3 pb-safe">
+      {showSticky && <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 w-full bg-[#151719] border-t border-[#393B3D] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="flex gap-2">
           <button onClick={() => { if (!needSize()) register(size); }} className="flex-1 bg-[#EAE8E2] text-[#151719] font-semibold tracking-[0.16em] text-[13px] py-4">REGISTER INTEREST{size ? ` · ${size}` : ""}</button>
           <button aria-label={wished ? "Remove THE STANDARD 001 from wishlist" : "Save THE STANDARD 001 to wishlist"} aria-pressed={wished} onClick={toggleWish} className="border border-[#393B3D] px-4 text-lg">{wished ? "♥" : "♡"}</button>
         </div>
-      </div>
+      </div>}
 
       {zoom && (
         <div className="fixed inset-0 z-[60] bg-black/95 overflow-auto" role="dialog" aria-label={`Zoomed ${v.label} view`} onClick={() => setZoom(false)}>

@@ -188,7 +188,7 @@ export function App() {
             <button className="p-2" aria-label="Account" onClick={() => go({ kind: "account" })}><IconUser /></button>
             <button className="p-2 relative" aria-label={`Shopping bag, ${bagCount} ${bagCount === 1 ? "item" : "items"}`} onClick={() => setBagOpen(true)}>
               <IconBag />
-              {bagCount > 0 && <span className="absolute top-1 right-1.5 rounded-full bg-[var(--bone)] text-[var(--ink)] text-[10px] font-bold min-w-[18px] min-h-[18px] flex items-center justify-center">{bagCount}</span>}
+              {bagCount > 0 && <span className="absolute top-0 right-0 rounded-full bg-[var(--bone)] text-[var(--ink)] text-[9px] leading-none font-bold min-w-[14px] h-[14px] px-[3px] flex items-center justify-center">{bagCount}</span>}
             </button>
           </div>
         </div>
